@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Vehicle QR favicon">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#800000" />
+      <stop offset="100%" stop-color="#D4AF37" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="80" fill="url(#g)" />
+
+  <!-- subtle inner rounded card -->
+  <rect x="48" y="48" width="416" height="416" rx="56" fill="rgba(255,255,255,0.06)" />
+
+  <!-- Car silhouette (simplified) -->
+  <g transform="translate(56,200) scale(0.9)">
+    <path d="M32 96c0-44 24-72 56-72h240c32 0 56 28 56 72v8H32v-8z" fill="#fff" opacity="0.92" />
+    <circle cx="96" cy="136" r="24" fill="#fff" opacity="0.95" />
+    <circle cx="336" cy="136" r="24" fill="#fff" opacity="0.95" />
+  </g>
+
+  <!-- QR module (stylized) -->
+  <g transform="translate(320,56) scale(0.55)" fill="#111">
+    <rect x="0" y="0" width="128" height="128" rx="8" fill="#fff" />
+    <rect x="12" y="12" width="36" height="36" fill="#111" />
+    <rect x="80" y="12" width="36" height="36" fill="#111" />
+    <rect x="12" y="80" width="36" height="36" fill="#111" />
+    <rect x="60" y="60" width="16" height="16" fill="#111" />
+    <rect x="100" y="100" width="12" height="12" fill="#111" />
+  </g>
+
+  <!-- subtle highlight -->
+  <g opacity="0.12" fill="#fff">
+    <rect x="64" y="64" width="384" height="24" rx="12" />
+  </g>
+</svg>

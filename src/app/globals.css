@@ -86,11 +86,50 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    /* Use HSL variables as colors and add a subtle gradient + comfortable type scale */
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, hsl(var(--background)) 92%, #ffffff),
+      transparent 45%
+    );
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    @apply text-foreground;
   }
 }
 
 @layer utilities {
+  /* central page container used across app pages */
+  .app-container {
+    width: 100%;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  /* simple card style */
+  .card-soft {
+    @apply bg-card text-card-foreground rounded-lg shadow-sm p-4;
+  }
+
+  /* prominent primary button */
+  .btn-primary {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--accent)) 100%
+    );
+    color: hsl(var(--primary-foreground));
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  }
+
   .animated-border {
     position: relative;
     padding: 2px;
@@ -99,7 +138,7 @@
   }
 
   .animated-border::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 50%;
     left: 50%;
@@ -120,13 +159,17 @@
   }
 
   @property --angle {
-    syntax: '<angle>';
+    syntax: "<angle>";
     initial-value: 0deg;
     inherits: false;
   }
 
   @keyframes spin {
-    from { --angle: 0deg; }
-    to { --angle: 360deg; }
+    from {
+      --angle: 0deg;
+    }
+    to {
+      --angle: 360deg;
+    }
   }
 }
