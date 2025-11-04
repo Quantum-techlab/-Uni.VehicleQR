@@ -14,35 +14,45 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Loader2, AlertTriangle, CheckCircle, User, Car, Palette, Ticket } from 'lucide-react';
-import { doc, getDoc, addDoc, collection, Timestamp, serverTimestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { Driver, ScanLog } from '@/lib/types';
 import { format } from 'date-fns';
+
+type Driver = {
+  id: string;
+  full_name: string;
+  nin: string;
+  phone_number: string;
+  email: string;
+  address: string;
+  vehicle_registration_number: string;
+  vehicle_type: string;
+  vehicle_color: string;
+  vehicle_model: string;
+  passport_photo_url: string;
+  qr_code_url: string;
+  registration_date: string;
+};
 
 type ScanStatus = 'idle' | 'scanning' | 'loading' | 'success' | 'error' | 'not_found';
 
-async function fetchDriverAndLogScan(driverId: string, adminEmail: string): Promise<{ driver: Driver | null; logId: string | null }> {
-  const driverRef = doc(db, 'drivers', driverId);
-  const driverSnap = await getDoc(driverRef);
+async function fetchDriverAndLogScan(driverId: string, adminEmail: string): Promise<{ driver: Driver | null; success: boolean }> {
+  const response = await fetch('/api/scan', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      driverId,
+      verifiedBy: adminEmail,
+    }),
+  });
 
-  if (!driverSnap.exists()) {
-    return { driver: null, logId: null };
+  const data = await response.json();
+
+  if (!response.ok) {
+    return { driver: null, success: false };
   }
 
-  const driver = { id: driverSnap.id, ...driverSnap.data() } as Driver;
-
-  const logData = {
-    driverId: driver.id,
-    driverName: driver.fullName,
-    vehicleRegistrationNumber: driver.vehicleRegistrationNumber,
-    scannedAt: Timestamp.now(),
-    verifiedBy: adminEmail,
-    status: 'Verified',
-  };
-
-  const logRef = await addDoc(collection(db, 'scan_logs'), logData);
-
-  return { driver, logId: logRef.id };
+  return { driver: data.driver, success: true };
 }
 
 export default function ScanPage() {
@@ -100,18 +110,18 @@ export default function ScanPage() {
             <CardContent className="pt-6 space-y-4">
                <div className="flex items-center gap-4">
                   <Avatar className="h-20 w-20">
-                    <AvatarImage src={scannedDriver.passportPhotoUrl} />
-                    <AvatarFallback>{scannedDriver.fullName.charAt(0)}</AvatarFallback>
+                    <AvatarImage src={scannedDriver.passport_photo_url} />
+                    <AvatarFallback>{scannedDriver.full_name.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="text-xl font-bold">{scannedDriver.fullName}</h3>
+                    <h3 className="text-xl font-bold">{scannedDriver.full_name}</h3>
                     <p className="text-muted-foreground">{scannedDriver.email}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div className="flex items-center gap-2"><Car className="h-4 w-4 text-muted-foreground" /><span>{scannedDriver.vehicleModel}</span></div>
-                    <div className="flex items-center gap-2"><Palette className="h-4 w-4 text-muted-foreground" /><span>{scannedDriver.vehicleColor}</span></div>
-                    <div className="flex items-center gap-2 col-span-2"><Ticket className="h-4 w-4 text-muted-foreground" /><span className="font-mono text-base font-bold">{scannedDriver.vehicleRegistrationNumber}</span></div>
+                    <div className="flex items-center gap-2"><Car className="h-4 w-4 text-muted-foreground" /><span>{scannedDriver.vehicle_model}</span></div>
+                    <div className="flex items-center gap-2"><Palette className="h-4 w-4 text-muted-foreground" /><span>{scannedDriver.vehicle_color}</span></div>
+                    <div className="flex items-center gap-2 col-span-2"><Ticket className="h-4 w-4 text-muted-foreground" /><span className="font-mono text-base font-bold">{scannedDriver.vehicle_registration_number}</span></div>
                 </div>
             </CardContent>
             <CardFooter>

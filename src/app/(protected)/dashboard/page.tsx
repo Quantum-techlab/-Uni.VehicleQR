@@ -25,19 +25,26 @@ import {
   Car,
   Calendar as CalendarIcon,
 } from 'lucide-react';
-import { db } from '@/lib/firebase';
-import {
-  collection,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-} from 'firebase/firestore';
-import { Driver } from '@/lib/types';
 import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PageHero } from '@/components/layout/PageHero';
+
+type Driver = {
+  id: string;
+  full_name: string;
+  nin: string;
+  phone_number: string;
+  email: string;
+  address: string;
+  vehicle_registration_number: string;
+  vehicle_type: string;
+  vehicle_color: string;
+  vehicle_model: string;
+  passport_photo_url: string;
+  qr_code_url: string;
+  registration_date: string;
+};
 
 type DashboardData = {
   totalDrivers: number;
@@ -46,26 +53,11 @@ type DashboardData = {
 };
 
 async function getDashboardData(): Promise<DashboardData> {
-  const driversRef = collection(db, 'drivers');
-  const logsRef = collection(db, 'scan_logs');
-
-  const driversQuery = query(driversRef, orderBy('registrationDate', 'desc'), limit(5));
-
-  const [driversSnapshot, logsSnapshot, recentDriversSnapshot] = await Promise.all([
-    getDocs(driversRef),
-    getDocs(logsRef),
-    getDocs(driversQuery),
-  ]);
-
-  const totalDrivers = driversSnapshot.size;
-  const totalScans = logsSnapshot.size;
-
-  const recentDrivers = recentDriversSnapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as Driver[];
-
-  return { totalDrivers, totalScans, recentDrivers };
+  const response = await fetch('/api/dashboard');
+  if (!response.ok) {
+    throw new Error('Failed to fetch dashboard data');
+  }
+  return response.json();
 }
 
 
@@ -153,7 +145,8 @@ export default function DashboardPage() {
                 <TableHead className="hidden md:table-cell">
                   Plate No.
                 </TableHead>
-                <TableHead className="text-right">Date</TableHead>
+                <TableHead className="hidden sm:table-cell">Date</TableHead>
+                <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -163,28 +156,35 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-3">
                       <Avatar className="hidden h-9 w-9 sm:flex">
                         <AvatarImage
-                          src={driver.passportPhotoUrl}
+                          src={driver.passport_photo_url}
                           alt="Avatar"
                         />
-                        <AvatarFallback>{driver.fullName.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{driver.full_name.charAt(0)}</AvatarFallback>
                       </Avatar>
-                      <div className="font-medium">{driver.fullName}</div>
+                      <div className="font-medium">{driver.full_name}</div>
                     </div>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {driver.vehicleModel}
+                    {driver.vehicle_model}
                   </TableCell>
                    <TableCell className="hidden md:table-cell">
-                    <div className="font-medium">{driver.vehicleRegistrationNumber}</div>
+                    <div className="font-medium">{driver.vehicle_registration_number}</div>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    {driver.registration_date ? format(new Date(driver.registration_date), 'PPP') : 'N/A'}
                   </TableCell>
                   <TableCell className="text-right">
-                    {driver.registrationDate ? format(driver.registrationDate.toDate(), 'PPP') : 'N/A'}
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`/drivers/${driver.id}`}>
+                        View Details
+                      </Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
                {recentDrivers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center h-24">
+                  <TableCell colSpan={5} className="text-center h-24">
                     No recent registrations.
                   </TableCell>
                 </TableRow>

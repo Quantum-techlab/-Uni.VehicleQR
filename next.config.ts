@@ -45,6 +45,12 @@ const nextConfig: NextConfig = {
         hostname: 'storage.googleapis.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'htdfiwsbltibdkhjtikh.supabase.co',
+        port: '',
+        pathname: '/storage/v1/object/**',
       }
     ],
   },
