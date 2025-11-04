@@ -4,16 +4,19 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 // icons import removed (unused) — favicon served from /favicon.svg
-import { Inter, Lexend } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
 });
 
-const lexend = Lexend({
+const playfair = Playfair_Display({
   subsets: ["latin"],
-  variable: "--font-lexend",
+  variable: "--font-headline",
+  weight: ["600", "700", "800", "900"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -41,7 +44,7 @@ export default function RootLayout({
         className={cn(
           "min-h-screen bg-background font-body antialiased",
           inter.variable,
-          lexend.variable
+          playfair.variable
         )}
       >
         <AuthProvider>

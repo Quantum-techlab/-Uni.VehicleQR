@@ -23,9 +23,20 @@ async function streamToBuffer(
 
 export async function POST(req: NextRequest) {
   try {
+    console.log('[Registration] Starting driver registration...');
+    
     const supabaseBucket = process.env.SUPABASE_BUCKET || "vehicleQrBucket";
     const passportFolder = process.env.SUPABASE_PASSPORT_FOLDER || "passport";
     const qrFolder = process.env.SUPABASE_QR_FOLDER || "QRcode";
+    
+    console.log('[Registration] Supabase config:', { 
+      bucket: supabaseBucket, 
+      passportFolder, 
+      qrFolder,
+      hasUrl: !!process.env.SUPABASE_URL,
+      hasKey: !!process.env.SUPABASE_SERVICE_ROLE_KEY
+    });
+    
     const formData = await req.formData();
 
     const fullName = String(formData.get("fullName") || "");
@@ -83,6 +94,7 @@ export async function POST(req: NextRequest) {
     }
 
     // --- Upload Passport Photo (Supabase Storage) ---
+    console.log('[Registration] Uploading passport photo...');
     const passportPath = `${passportFolder}/${Date.now()}_${
       passportPhoto.name
     }`;
@@ -93,6 +105,7 @@ export async function POST(req: NextRequest) {
       passportBuffer,
       passportPhoto.type
     );
+    console.log('[Registration] Passport photo uploaded:', passportPhotoUrl);
 
     // --- Create a deterministic driverId and use it for QR naming and DB id ---
     const driverId = randomUUID();

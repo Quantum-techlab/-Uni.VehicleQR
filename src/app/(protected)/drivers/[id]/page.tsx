@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User, Mail, Phone, Home, Ticket, Car, Palette, ToyCar, QrCode, Download, FileJson } from 'lucide-react';
+import { User, Mail, Phone, Home, Ticket, Car, Palette, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import jsPDF from 'jspdf';
@@ -91,8 +91,9 @@ function QRCodeDisplay({ driver }: { driver: Driver }) {
   );
 }
 
-export default async function DriverDetailPage({ params }: { params: { id: string } }) {
-  const driver = await getDriver(params.id);
+export default async function DriverDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const driver = await getDriver(id);
 
   if (!driver) {
     notFound();
@@ -128,7 +129,7 @@ export default async function DriverDetailPage({ params }: { params: { id: strin
               <h3 className="text-lg font-semibold mb-4 border-b pb-2">Vehicle Information</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <DetailItem icon={Car} label="Vehicle Registration No." value={driver.vehicleRegistrationNumber} />
-                <DetailItem icon={ToyCar} label="Vehicle Brand/Model" value={driver.vehicleModel} />
+                <DetailItem icon={Car} label="Vehicle Brand/Model" value={driver.vehicleModel} />
                 <DetailItem icon={Palette} label="Vehicle Color" value={driver.vehicleColor} />
                 <DetailItem icon={User} label="Vehicle Type" value={driver.vehicleType} />
               </div>
