@@ -15,18 +15,33 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (user) => {
+        setUser(user);
+        setLoading(false);
+      },
+      (error) => {
+        console.error('[Auth] Error:', error);
+        setAuthError(error?.message || 'Auth error');
+        setLoading(false);
+      }
+    );
 
     return () => unsubscribe();
   }, []);
 
   if (loading) {
     return <LoadingScreen />;
+  }
+
+  // If there's an auth error, still render children to allow app to work
+  if (authError) {
+    console.warn('[Auth] Warning: Auth service may not be fully available', authError);
+    // Continue rendering anyway - user will just be null
   }
 
   return (
