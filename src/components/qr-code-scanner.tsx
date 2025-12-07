@@ -155,7 +155,7 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
   return (
     <Card>
       <CardContent className="pt-6">
-        <div className="relative w-full overflow-hidden rounded-lg bg-black" style={{ minHeight: '350px' }}>
+        <div className="relative w-full overflow-hidden rounded-lg">
           <div id="qr-reader" className="w-full"></div>
           {cameraActive && (
             <div className="absolute top-2 right-2 flex items-center gap-2 rounded-full bg-green-500 px-3 py-1 text-xs text-white">

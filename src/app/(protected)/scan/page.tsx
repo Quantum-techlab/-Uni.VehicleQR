@@ -76,17 +76,8 @@ export default function ScanPage() {
         throw new Error('Admin user not found.');
       }
 
-      const response = await fetch('/api/scan', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          driverId: decodedText,
-          verifiedBy: user.email,
-          entryExit: 'unknown',
-        }),
-      });
+      // Only fetch driver info - do NOT log yet
+      const response = await fetch(`/api/drivers/lookup?id=${encodeURIComponent(decodedText)}`);
 
       const data = await response.json();
 
