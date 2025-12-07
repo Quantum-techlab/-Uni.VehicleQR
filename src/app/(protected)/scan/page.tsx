@@ -65,6 +65,7 @@ export default function ScanPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [tempDriverId, setTempDriverId] = useState<string>('');
   const [isLoggingEntryExit, setIsLoggingEntryExit] = useState(false);
+  const [selectedAction, setSelectedAction] = useState<'entering' | 'leaving' | null>(null);
 
   const handleScanSuccess = async (decodedText: string) => {
     setStatus('loading');
@@ -97,6 +98,10 @@ export default function ScanPage() {
   const handleEntryExitSelection = async (
     entryExit: 'entering' | 'leaving'
   ) => {
+    // Prevent double-clicks
+    if (isLoggingEntryExit || selectedAction) return;
+    
+    setSelectedAction(entryExit);
     setIsLoggingEntryExit(true);
     try {
       if (!user?.email) {
@@ -133,6 +138,7 @@ export default function ScanPage() {
     setScannedDriver(null);
     setErrorMessage('');
     setTempDriverId('');
+    setSelectedAction(null);
   };
 
   const renderResult = () => {
@@ -181,10 +187,10 @@ export default function ScanPage() {
                 <Button
                   variant="default"
                   onClick={() => handleEntryExitSelection('entering')}
-                  disabled={isLoggingEntryExit}
+                  disabled={isLoggingEntryExit || selectedAction !== null}
                   className="gap-2"
                 >
-                  {isLoggingEntryExit && (
+                  {selectedAction === 'entering' && (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   )}
                   <LogIn className="h-4 w-4" />
@@ -193,10 +199,10 @@ export default function ScanPage() {
                 <Button
                   variant="default"
                   onClick={() => handleEntryExitSelection('leaving')}
-                  disabled={isLoggingEntryExit}
+                  disabled={isLoggingEntryExit || selectedAction !== null}
                   className="gap-2"
                 >
-                  {isLoggingEntryExit && (
+                  {selectedAction === 'leaving' && (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   )}
                   <LogOut className="h-4 w-4" />
