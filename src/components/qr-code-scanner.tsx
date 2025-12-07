@@ -194,6 +194,8 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <p className="text-sm font-medium">Initializing camera...</p>
           </div>
+          {/* Keep qr-reader element in DOM even during loading so scanner can initialize */}
+          <div id="qr-reader" className="hidden"></div>
         </CardContent>
       </Card>
     );
@@ -214,6 +216,8 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
           <RefreshCw className="h-4 w-4" />
           Retry
         </Button>
+        {/* Keep qr-reader element in DOM hidden for retry */}
+        <div id="qr-reader" className="hidden"></div>
       </div>
     );
   }
