@@ -93,28 +93,6 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
           return;
         }
 
-        // Request camera permission explicitly
-        console.log('[QR Scanner] Requesting camera permission...');
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'environment' },
-            audio: false,
-          });
-          // Stop the stream immediately - we just needed to request permission
-          stream.getTracks().forEach(track => track.stop());
-          console.log('[QR Scanner] Camera permission granted');
-        } catch (permErr: any) {
-          console.error('[QR Scanner] Camera permission error:', permErr);
-          if (permErr.name === 'NotAllowedError') {
-            if (isMounted) {
-              setError('Camera permission was denied. Please enable camera access in your browser settings and try again.');
-              setLoading(false);
-            }
-            return;
-          }
-          // Continue anyway, let html5-qrcode try to handle it
-          console.log('[QR Scanner] Continuing despite permission error, html5-qrcode will handle it');
-        }
         // Wait for the DOM element to be available before initializing scanner
         let qrReaderElement = document.getElementById('qr-reader');
         let retries = 0;
@@ -131,13 +109,11 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
         console.log('[QR Scanner] Found qr-reader element, initializing scanner');
 
         // Create scanner with minimal config for mobile compatibility
-        // Use minimal constraints to maximize compatibility
         const config: any = {
           fps: 10,
           qrbox: { width: 250, height: 250 },
           rememberLastUsedCamera: true,
           supportedScanTypes: [],
-          disableFlip: false,
         };
 
         qrScanner = new Html5QrcodeScanner(
