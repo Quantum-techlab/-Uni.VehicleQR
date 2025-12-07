@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -18,38 +17,26 @@ import {
   Wind,
   Code,
   ArrowRight,
-  Sparkles,
-  Zap,
-  Lock,
-  CheckCircle,
-  Users,
-  Clock,
-  Car,
-  Scan,
-  ChevronRight,
-  Github,
-  Mail,
-  Phone,
 } from 'lucide-react';
 import { Icons } from '@/components/icons';
 import Image from 'next/image';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 const features = [
   {
-    icon: <UserPlus className="h-6 w-6 text-white" />,
+    icon: <UserPlus className="h-10 w-10 text-primary" />,
     title: 'Driver Registration',
     description:
       'Admins can securely register new drivers, upload necessary documents, and instantly generate a unique vehicle QR code.',
   },
   {
-    icon: <QrCode className="h-6 w-6 text-white" />,
+    icon: <QrCode className="h-10 w-10 text-primary" />,
     title: 'QR Code Scanning',
     description:
       'Campus security can verify driver and vehicle details in real-time by scanning the QR code with any camera-enabled device.',
   },
   {
-    icon: <LayoutDashboard className="h-6 w-6 text-white" />,
+    icon: <LayoutDashboard className="h-10 w-10 text-primary" />,
     title: 'Admin Dashboard',
     description:
       'A comprehensive dashboard to view all registered vehicles, track verification history, and manage the system efficiently.',
@@ -76,263 +63,142 @@ const cardVariants = {
   },
 };
 
-const stats = [
-  { label: 'Drivers Registered', value: 500, suffix: '+', icon: Users },
-  { label: 'Scans Per Day', value: 1200, suffix: '+', icon: QrCode },
-  { label: 'Avg Scan Time', value: 2, suffix: 's', icon: Clock },
-  { label: 'Vehicles Tracked', value: 450, suffix: '+', icon: Car },
-];
-
-const processSteps = [
-  { step: '01', title: 'Register', desc: 'Admin registers driver details' },
-  { step: '02', title: 'Generate', desc: 'System creates unique QR code' },
-  { step: '03', title: 'Scan', desc: 'Security scans at campus gate' },
-  { step: '04', title: 'Verify', desc: 'Instant verification & logging' },
-];
-
-function useCounter(end: number, duration = 2000) {
-  const [count, setCount] = useState(0);
-  const [started, setStarted] = useState(false);
-
-  useEffect(() => {
-    if (!started) return;
-    let start: number;
-    let raf: number;
-    const step = (ts: number) => {
-      if (!start) start = ts;
-      const progress = Math.min((ts - start) / duration, 1);
-      setCount(Math.floor(progress * end));
-      if (progress < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [end, duration, started]);
-
-  return { count, start: () => setStarted(true) };
-}
-
-function GradientOrbs() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      <motion.div
-        className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-primary/30 to-purple-500/20 rounded-full blur-3xl"
-        animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
-        transition={{ duration: 8, repeat: Infinity }}
-      />
-      <motion.div
-        className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-blue-500/20 to-cyan-500/20 rounded-full blur-3xl"
-        animate={{ scale: [1.2, 1, 1.2], opacity: [0.3, 0.5, 0.3] }}
-        transition={{ duration: 8, repeat: Infinity, delay: 2 }}
-      />
-    </div>
-  );
-}
-
 
 export default function LandingPage() {
-  const c1 = useCounter(500);
-  const c2 = useCounter(1200);
-  const c3 = useCounter(2, 1000);
-  const c4 = useCounter(450);
-  const counters = [c1, c2, c3, c4];
-
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground overflow-x-hidden">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <motion.header 
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="fixed top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl">
+        className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="relative">
-              <Icons.Logo className="h-8 w-8 text-primary transition-transform group-hover:scale-110" />
-              <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+          <Link href="/" className="flex items-center gap-2">
+            <Icons.Logo className="h-8 w-8 text-primary" />
+            <span className="hidden text-lg font-bold text-primary sm:inline-block">
               VehiclePass
             </span>
           </Link>
-          <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
-            {['Features', 'How It Works', 'Stats'].map((item) => (
-              <Link
-                key={item}
-                href={`#${item.toLowerCase().replace(/ /g, '-')}`}
-                className="relative text-muted-foreground transition-colors hover:text-foreground group"
-              >
-                {item}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full" />
-              </Link>
-            ))}
+          <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
+            <Link
+              href="#home"
+              className="transition-colors hover:text-primary"
+            >
+              Home
+            </Link>
+            <Link
+              href="#features"
+              className="transition-colors hover:text-primary"
+            >
+              Features
+            </Link>
+            <Link
+              href="#about"
+              className="transition-colors hover:text-primary"
+            >
+              About
+            </Link>
           </nav>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" asChild className="hidden sm:flex">
-              <Link href="/login">Sign In</Link>
-            </Button>
-            <Button asChild className="group relative overflow-hidden">
-              <Link href="/login">
-                <span className="relative z-10">Get Started</span>
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1 relative z-10" />
-              </Link>
-            </Button>
-          </div>
+          <Button asChild>
+            <Link href="/login">Admin Login</Link>
+          </Button>
         </div>
       </motion.header>
 
-      <main className="flex-1 pt-16">
-        {/* Hero Section */}
-        <section 
+      <main className="flex-1">
+        <motion.section 
           id="home" 
-          className="relative min-h-[90vh] flex items-center justify-center overflow-hidden"
+          className="relative w-full py-20 md:py-32 lg:py-40"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
         >
-          <GradientOrbs />
-          {/* Grid pattern */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#8882_1px,transparent_1px),linear-gradient(to_bottom,#8882_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_110%)]" />
-
-          <div className="container mx-auto px-4 relative z-10">
-            <div className="max-w-4xl mx-auto text-center">
-              {/* Badge */}
+           <div
+            className="absolute inset-0 bg-contain bg-center opacity-30"
+            style={{ backgroundImage: "url('/security-bg.svg')" }}
+          ></div>
+          <div className="container mx-auto px-4 text-center">
+            <div className="max-w-3xl mx-auto">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-8"
-              >
-                <Sparkles className="h-4 w-4" />
-                Next-Gen Campus Security
-                <ChevronRight className="h-4 w-4" />
+                  className="mb-6 flex justify-center"
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                >
+                  <QrCode className="h-16 w-16 text-primary" />
               </motion.div>
-
-              {/* Main heading */}
-              <motion.h1
+              <motion.h1 
+                className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-r from-chart-1 via-chart-3 to-chart-5 animate-text-gradient"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight mb-6"
+                transition={{ duration: 0.5, delay: 0.4 }}
               >
-                <span className="bg-gradient-to-r from-foreground via-foreground to-foreground/70 bg-clip-text text-transparent">
-                  Secure Your Campus
-                </span>
-                <br />
-                <span className="bg-gradient-to-r from-primary via-purple-500 to-pink-500 bg-clip-text text-transparent animate-gradient">
-                  With Smart QR
-                </span>
+                QR Code-Based Vehicle & Driver Verification
               </motion.h1>
-
-              {/* Subtitle */}
-              <motion.p
+              <motion.p 
+                className="mt-6 text-lg text-muted-foreground"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
+                transition={{ duration: 0.5, delay: 0.6 }}
               >
-                Revolutionary vehicle verification system for University of Ilorin. 
-                Register, scan, and track vehicles in real-time with enterprise-grade security.
+                A secure web platform for registering, verifying, and tracking
+                vehicles on the University of Ilorin campus.
               </motion.p>
-
-              {/* CTA Buttons */}
-              <motion.div
+              <motion.div 
+                className="mt-10"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="flex flex-col sm:flex-row gap-4 justify-center"
+                transition={{ duration: 0.5, delay: 0.8 }}
               >
-                <Button size="lg" asChild className="group text-lg h-14 px-8 bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 transition-opacity shadow-lg shadow-primary/25">
+                <Button asChild size="lg" className="group">
                   <Link href="/login">
-                    Start Scanning
-                    <Zap className="ml-2 h-5 w-5 group-hover:animate-pulse" />
+                    Get Started
+                    <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild className="text-lg h-14 px-8 border-2 hover:bg-muted/50">
-                  <Link href="#how-it-works">
-                    See How It Works
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-              </motion.div>
-
-              {/* Trust badges */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.7 }}
-                className="mt-16 flex flex-wrap items-center justify-center gap-8 text-muted-foreground"
-              >
-                <div className="flex items-center gap-2">
-                  <Lock className="h-5 w-5 text-green-500" />
-                  <span className="text-sm">256-bit Encryption</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-green-500" />
-                  <span className="text-sm">99.9% Uptime</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-green-500" />
-                  <span className="text-sm">GDPR Compliant</span>
-                </div>
               </motion.div>
             </div>
           </div>
-
-          {/* Scroll indicator */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1 }}
-            className="absolute bottom-8 left-1/2 -translate-x-1/2"
-          >
-            <motion.div
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="w-6 h-10 border-2 border-muted-foreground/30 rounded-full flex justify-center p-2"
-            >
-              <motion.div
-                animate={{ y: [0, 12, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="w-1.5 h-1.5 bg-primary rounded-full"
-              />
-            </motion.div>
-          </motion.div>
-        </section>
+        </motion.section>
 
         <motion.section 
           id="features" 
-          className="w-full py-24 relative"
+          className="w-full bg-muted/40 py-20 md:py-24"
           variants={sectionVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
         >
           <div className="container mx-auto px-4">
-            <div className="mx-auto mb-16 max-w-2xl text-center">
-              <span className="text-primary font-semibold text-sm uppercase tracking-wider">Features</span>
-              <h2 className="text-4xl md:text-5xl font-bold mt-4 mb-6">
-                Everything You Need for{' '}
-                <span className="bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
-                  Smart Security
-                </span>
+            <div className="mx-auto mb-12 max-w-2xl text-center">
+              <h2 className="text-3xl font-bold text-primary sm:text-4xl font-headline">
+                Core Features
               </h2>
-              <p className="text-lg text-muted-foreground">
-                Powerful features designed to streamline vehicle verification and enhance campus safety.
+              <p className="mt-4 text-muted-foreground">
+                Streamlining campus security with powerful, easy-to-use tools.
               </p>
             </div>
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-8 md:grid-cols-3">
               {features.map((feature, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
+                  variants={cardVariants}
+                  initial="initial"
+                  whileHover="hover"
+                  transition={{ duration: 0.3, ease: 'easeOut' }}
                 >
-                  <Card className="group h-full bg-gradient-to-b from-background to-muted/30 border-muted/50 hover:border-primary/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 overflow-hidden">
-                    <CardContent className="p-6 relative">
-                      <div className="absolute -top-20 -right-20 w-40 h-40 bg-gradient-to-br from-primary/20 to-purple-500/10 opacity-0 group-hover:opacity-100 blur-3xl transition-opacity duration-500" />
-                      <div className="inline-flex p-3 rounded-xl bg-gradient-to-br from-primary to-purple-600 mb-4">
-                        {feature.icon}
-                      </div>
-                      <CardTitle className="text-xl mb-2 group-hover:text-primary transition-colors">{feature.title}</CardTitle>
-                      <p className="text-muted-foreground">{feature.description}</p>
+                  <Card
+                    className="h-full transform-gpu bg-background"
+                  >
+                    <CardHeader className="items-center text-center">
+                      {feature.icon}
+                      <CardTitle className="mt-4 font-headline">{feature.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-center text-muted-foreground">
+                        {feature.description}
+                      </p>
                     </CardContent>
                   </Card>
                 </motion.div>
@@ -340,165 +206,71 @@ export default function LandingPage() {
             </div>
           </div>
         </motion.section>
+        
+        <motion.section 
+          id="about" 
+          className="w-full bg-background py-20 md:py-24"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+        >
+            <div className="container mx-auto grid gap-12 px-4 md:grid-cols-2 md:items-center">
+                <div className="order-2 md:order-1">
+                    <h2 className="text-3xl font-bold text-primary sm:text-4xl font-headline">
+                        Enhancing Campus Security
+                    </h2>
+                    <p className="mt-4 text-muted-foreground">
+                        The UniIlorin Vehicle Verification System is a digital solution designed to replace manual gate-pass and vehicle identification methods. By leveraging QR code technology, it provides a faster, more secure, and more reliable way to manage vehicle access on campus.
+                    </p>
+                    <p className="mt-4 text-muted-foreground">
+                        Our goal is to improve security operations, reduce unauthorized entry, and provide a seamless experience for both security personnel and the campus community.
+                    </p>
+                </div>
+                 <div className="order-1 md:order-2 flex justify-center">
+                    <Image src="https://storage.googleapis.com/aai-web-samples/public/unilorin-gate.jpg" alt="University Gate" width={600} height={400} className="rounded-lg shadow-lg" data-ai-hint="university gate" />
+                </div>
+            </div>
+        </motion.section>
 
-        {/* How It Works Section */}
-        <section id="how-it-works" className="py-24 bg-muted/30 relative overflow-hidden">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#8882_1px,transparent_1px),linear-gradient(to_bottom,#8882_1px,transparent_1px)] bg-[size:14px_24px] opacity-50" />
-          
-          <div className="container mx-auto px-4 relative z-10">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center mb-16"
-            >
-              <span className="text-primary font-semibold text-sm uppercase tracking-wider">Process</span>
-              <h2 className="text-4xl md:text-5xl font-bold mt-4 mb-6">How It Works</h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-                Simple 4-step process from registration to verification.
-              </p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-4 gap-8">
-              {processSteps.map((step, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.15 }}
-                  className="relative"
-                >
-                  {index < processSteps.length - 1 && (
-                    <div className="hidden md:block absolute top-8 left-1/2 w-full h-0.5 bg-gradient-to-r from-primary/50 to-primary/0" />
-                  )}
-                  <div className="text-center relative">
-                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary to-purple-600 text-white text-2xl font-bold mb-4 shadow-lg shadow-primary/25">
-                      {step.step}
-                    </div>
-                    <h3 className="text-xl font-bold mb-2">{step.title}</h3>
-                    <p className="text-muted-foreground">{step.desc}</p>
-                  </div>
-                </motion.div>
+        <motion.section
+          id="tech"
+          className="w-full bg-muted/40 py-20 md:py-24"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+        >
+          <div className="container mx-auto px-4 text-center">
+            <h2 className="text-3xl font-bold text-primary sm:text-4xl font-headline">
+              Powered by Modern Technology
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
+              Built using a modern web stack for a fast and reliable experience.
+            </p>
+            <div className="mt-10 flex flex-wrap justify-center gap-x-12 gap-y-8">
+              {techStack.map((tech, index) => (
+                <div key={index} className="flex flex-col items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
+                  {tech.icon}
+                  <span className="font-semibold">{tech.name}</span>
+                </div>
               ))}
             </div>
           </div>
-        </section>
-
-        {/* Stats Section */}
-        <section id="stats" className="py-24 relative">
-          <div className="container mx-auto px-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              onViewportEnter={() => counters.forEach(c => c.start())}
-              className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8"
-            >
-              {stats.map((stat, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="text-center p-6 rounded-2xl bg-gradient-to-b from-muted/50 to-transparent border border-muted/50"
-                >
-                  <stat.icon className="h-8 w-8 mx-auto mb-4 text-primary" />
-                  <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent mb-2">
-                    {counters[index].count}{stat.suffix}
-                  </div>
-                  <div className="text-muted-foreground font-medium">{stat.label}</div>
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="py-24 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-purple-500/10 to-pink-500/10" />
-          <GradientOrbs />
-          
-          <div className="container mx-auto px-4 relative z-10">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="max-w-3xl mx-auto text-center"
-            >
-              <h2 className="text-4xl md:text-5xl font-bold mb-6">
-                Ready to Secure Your Campus?
-              </h2>
-              <p className="text-xl text-muted-foreground mb-10">
-                Join University of Ilorin in revolutionizing campus security with smart QR verification.
-              </p>
-              <Button size="lg" asChild className="text-lg h-14 px-10 bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 transition-opacity shadow-xl shadow-primary/25">
-                <Link href="/login">
-                  Get Started Now
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
-            </motion.div>
-          </div>
-        </section>
+        </motion.section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border/40 bg-muted/30">
-        <div className="container mx-auto px-4 py-12">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div className="md:col-span-2">
-              <Link href="/" className="flex items-center gap-2 mb-4">
-                <Icons.Logo className="h-8 w-8 text-primary" />
-                <span className="text-xl font-bold">VehiclePass</span>
-              </Link>
-              <p className="text-muted-foreground mb-4 max-w-md">
-                A modern vehicle verification system designed for the University of Ilorin campus, 
-                enhancing security through innovative QR code technology.
-              </p>
-              <div className="flex gap-4">
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                  <Github className="h-5 w-5" />
-                </a>
-                <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                  <Mail className="h-5 w-5" />
-                </a>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Quick Links</h4>
-              <ul className="space-y-2 text-muted-foreground">
-                <li><Link href="#features" className="hover:text-primary transition-colors">Features</Link></li>
-                <li><Link href="#how-it-works" className="hover:text-primary transition-colors">How It Works</Link></li>
-                <li><Link href="/login" className="hover:text-primary transition-colors">Admin Login</Link></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Contact</h4>
-              <ul className="space-y-2 text-muted-foreground">
-                <li className="flex items-center gap-2">
-                  <Mail className="h-4 w-4" />
-                  admin@unilorin.edu.ng
-                </li>
-                <li className="flex items-center gap-2">
-                  <Phone className="h-4 w-4" />
-                  +234 XXX XXX XXXX
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="border-t border-border/40 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} University of Ilorin. All rights reserved.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Developed by <span className="text-primary font-medium">Abdulrasaq Abdulrasaq Alatare</span> — Dept. of Information Technology
-            </p>
-          </div>
+      <footer
+        id="contact"
+        className="w-full bg-primary text-primary-foreground"
+      >
+        <div className="container mx-auto px-4 py-8 text-center">
+          <p className="text-sm">
+            © {new Date().getFullYear()} University of Ilorin
+          </p>
+          <p className="mt-2 text-xs text-primary-foreground/80">
+            Developed by Abdulrasaq Abdulrasaq Alatare, Department of Information Technology
+          </p>
         </div>
       </footer>
     </div>
