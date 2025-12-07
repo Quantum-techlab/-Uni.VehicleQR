@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 
 export async function POST(req: NextRequest) {
   try {
-    const { driverId, verifiedBy } = await req.json();
+    const { driverId, verifiedBy, entryExit } = await req.json();
 
     if (!driverId) {
       return NextResponse.json(
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Log the scan to scan_logs table
+    // Log the scan to scan_logs table with entry/exit status
     const { data: scanLog, error: logError } = await supabase
       .from("scan_logs")
       .insert([
@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
           scanned_at: new Date().toISOString(),
           verified_by: verifiedBy || "Unknown",
           status: "Verified",
+          entry_exit: entryExit || "unknown",
         },
       ])
       .select()
