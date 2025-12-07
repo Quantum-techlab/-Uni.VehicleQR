@@ -145,15 +145,20 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
         try {
           await qrScanner.render(onSuccess, onError);
           console.log('[QR Scanner] Successfully rendered');
+          console.log('[QR Scanner] Setting camera active and stopping loading');
+          
+          if (isMounted) {
+            // Small delay to ensure render is complete before updating state
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            setCameraActive(true);
+            setScanner(qrScanner);
+            setLoading(false);
+            console.log('[QR Scanner] Camera should now be active');
+          }
         } catch (renderErr: any) {
           console.error('[QR Scanner] Render failed:', renderErr);
           throw renderErr;
-        }
-
-        if (isMounted) {
-          setCameraActive(true);
-          setScanner(qrScanner);
-          setLoading(false);
         }
       } catch (err: any) {
         console.error('[QR Scanner] Initialization error:', err);
@@ -225,8 +230,12 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
   return (
     <Card>
       <CardContent className="pt-6">
-        <div className="relative">
-          <div id="qr-reader" className="w-full"></div>
+        <div className="relative w-full overflow-hidden rounded-lg bg-black">
+          <div 
+            id="qr-reader" 
+            className="w-full"
+            style={{ minHeight: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          ></div>
           {cameraActive && (
             <div className="absolute top-2 right-2 flex items-center gap-2 rounded-full bg-green-500 px-3 py-1 text-xs text-white">
               <div className="h-2 w-2 rounded-full bg-white animate-pulse"></div>
