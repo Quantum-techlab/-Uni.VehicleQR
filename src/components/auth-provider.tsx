@@ -1,47 +1,61 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, createContext, ReactNode } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
-import { LoadingScreen } from '@/components/layout/loading-screen';
+import React, { useState, useEffect, createContext, ReactNode } from "react";
+import { onAuthStateChanged, User } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { LoadingScreen } from "@/components/layout/loading-screen";
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(
+  undefined
+);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(
-      auth,
-      (user) => {
-        setUser(user);
-        setLoading(false);
-      },
-      (error) => {
-        console.error('[Auth] Error:', error);
-        setAuthError(error?.message || 'Auth error');
-        setLoading(false);
-      }
-    );
+    // Set a timeout to prevent infinite loading
+    const timeoutId = setTimeout(() => {
+      console.warn(
+        "[Auth] Timeout: Firebase auth took too long, proceeding without user"
+      );
+      setLoading(false);
+    }, 5000); // 5 second timeout
 
-    return () => unsubscribe();
+    try {
+      const unsubscribe = onAuthStateChanged(
+        auth,
+        (user) => {
+          clearTimeout(timeoutId);
+          setUser(user);
+          setLoading(false);
+          console.log("[Auth] User state:", user?.email || "anonymous");
+        },
+        (error) => {
+          clearTimeout(timeoutId);
+          console.error("[Auth] Firebase error:", error?.message || error);
+          setLoading(false);
+        }
+      );
+
+      return () => {
+        clearTimeout(timeoutId);
+        unsubscribe();
+      };
+    } catch (err) {
+      clearTimeout(timeoutId);
+      console.error("[Auth] Setup error:", err);
+      setLoading(false);
+    }
   }, []);
 
   if (loading) {
     return <LoadingScreen />;
-  }
-
-  // If there's an auth error, still render children to allow app to work
-  if (authError) {
-    console.warn('[Auth] Warning: Auth service may not be fully available', authError);
-    // Continue rendering anyway - user will just be null
   }
 
   return (
