@@ -99,9 +99,9 @@ export default function LandingPage() {
               About
             </Link>
           </nav>
-          <Button asChild>
-            <Link href="/login">Admin Login</Link>
-          </Button>
+          <Link href="/login">
+            <Button>Admin Login</Button>
+          </Link>
         </div>
       </motion.header>
 
@@ -151,12 +151,12 @@ export default function LandingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.8 }}
               >
-                <Button asChild size="lg" className="group">
-                  <Link href="/login">
+                <Link href="/login">
+                  <Button size="lg" className="group">
                     Get Started
                     <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </Button>
+                  </Button>
+                </Link>
               </motion.div>
             </div>
           </div>
