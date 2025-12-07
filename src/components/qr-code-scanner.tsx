@@ -45,19 +45,34 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
   const [cameraActive, setCameraActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [retryCount, setRetryCount] = useState(0);
 
-  const resetScanner = () => {
+  const resetScanner = async () => {
+    // Clean up existing scanner
+    if (scanner) {
+      try {
+        scanner.pause();
+      } catch (err) {
+        console.error('[QR Scanner] Error pausing scanner:', err);
+      }
+      setScanner(null);
+    }
+    
+    setCameraActive(false);
     setError(null);
     setLoading(true);
+    setRetryCount(prev => prev + 1);
   };
 
   useEffect(() => {
     let isMounted = true;
+    let qrScanner: Html5QrcodeScanner | null = null;
 
     const initScanner = async () => {
       try {
-        setLoading(true);
+        // Clear any previous errors
         setError(null);
+        setLoading(true);
 
         // Check if browser supports mediaDevices
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -68,8 +83,11 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
           return;
         }
 
+        // Small delay before initializing to allow cleanup
+        await new Promise(resolve => setTimeout(resolve, 100));
+
         // Create scanner with minimal config for mobile compatibility
-        const qrScanner = new Html5QrcodeScanner(
+        qrScanner = new Html5QrcodeScanner(
           'qr-reader',
           {
             fps: 10,
@@ -120,16 +138,16 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
 
     return () => {
       isMounted = false;
-      if (scanner) {
+      if (qrScanner) {
         try {
-          scanner.pause();
+          qrScanner.pause();
           setCameraActive(false);
         } catch (err) {
-          console.error('[QR Scanner] Error pausing scanner:', err);
+          console.error('[QR Scanner] Error pausing scanner on cleanup:', err);
         }
       }
     };
-  }, []);
+  }, [retryCount]);
 
   if (loading) {
     return (
