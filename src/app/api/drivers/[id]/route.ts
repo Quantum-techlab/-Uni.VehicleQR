@@ -7,25 +7,22 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    
+
     const { data, error } = await supabase
-      .from('drivers')
-      .select('*')
-      .eq('id', id)
+      .from("drivers")
+      .select("*")
+      .eq("id", id)
       .single();
-    
+
     if (error || !data) {
-      return NextResponse.json(
-        { error: 'Driver not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Driver not found" }, { status: 404 });
     }
-    
+
     return NextResponse.json(data);
   } catch (error: any) {
-    console.error('[Driver API] Error:', error);
+    console.error("[Driver API] Error:", error);
     return NextResponse.json(
-      { error: 'Failed to fetch driver' },
+      { error: "Failed to fetch driver" },
       { status: 500 }
     );
   }

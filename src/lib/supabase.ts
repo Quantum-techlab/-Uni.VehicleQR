@@ -79,7 +79,7 @@ export async function uploadBufferToSupabase(
 ) {
   try {
     console.log(`[Supabase] Uploading to bucket: ${bucket}, path: ${path}`);
-    
+
     // ensure bucket exists server-side (assumes bucket is already created in Supabase project)
     const { error: upErr } = await supabase.storage
       .from(bucket)
@@ -87,30 +87,30 @@ export async function uploadBufferToSupabase(
         contentType: contentType || undefined,
         upsert: true,
       });
-    
+
     if (upErr) {
-      console.error('[Supabase] Upload error:', upErr);
+      console.error("[Supabase] Upload error:", upErr);
       throw new Error(`Failed to upload to Supabase Storage: ${upErr.message}`);
     }
 
-    console.log('[Supabase] Upload successful, creating signed URL...');
-    
+    console.log("[Supabase] Upload successful, creating signed URL...");
+
     // Create a long-lived signed URL (server-side service role key required)
     // 10 years in seconds (may be limited by Supabase; adjust as needed)
     const expiresIn = 60 * 60 * 24 * 365 * 10;
     const { data, error } = await supabase.storage
       .from(bucket)
       .createSignedUrl(path, expiresIn);
-    
+
     if (error) {
-      console.error('[Supabase] Signed URL error:', error);
+      console.error("[Supabase] Signed URL error:", error);
       throw new Error(`Failed to create signed URL: ${error.message}`);
     }
-    
-    console.log('[Supabase] Signed URL created successfully');
+
+    console.log("[Supabase] Signed URL created successfully");
     return data.signedUrl as string;
   } catch (err: any) {
-    console.error('[Supabase] uploadBufferToSupabase failed:', err);
+    console.error("[Supabase] uploadBufferToSupabase failed:", err);
     throw err;
   }
 }

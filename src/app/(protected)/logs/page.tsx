@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -15,9 +15,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { format } from 'date-fns';
-import { Skeleton } from '@/components/ui/skeleton';
+} from "@/components/ui/table";
+import { format } from "date-fns";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ScanLog {
   id?: string;
@@ -36,13 +36,13 @@ export default function LogsPage() {
   useEffect(() => {
     async function fetchLogs() {
       try {
-        const res = await fetch('/api/scan-logs');
-        if (!res.ok) throw new Error('Failed to fetch logs');
+        const res = await fetch("/api/scan-logs");
+        if (!res.ok) throw new Error("Failed to fetch logs");
         const data = await res.json();
         setLogs(data);
       } catch (err) {
-        console.error('Error fetching logs:', err);
-        setError('Failed to load scan logs');
+        console.error("Error fetching logs:", err);
+        setError("Failed to load scan logs");
       } finally {
         setLoading(false);
       }
@@ -107,9 +107,11 @@ export default function LogsPage() {
               <TableRow key={log.id || log.driver_id}>
                 <TableCell className="font-medium">{log.driver_name}</TableCell>
                 <TableCell>{log.vehicle_registration_number}</TableCell>
-                <TableCell className="text-muted-foreground">{log.verified_by}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {log.verified_by}
+                </TableCell>
                 <TableCell className="text-right">
-                  {format(new Date(log.scanned_at), 'PPP p')}
+                  {format(new Date(log.scanned_at), "PPP p")}
                 </TableCell>
               </TableRow>
             ))}

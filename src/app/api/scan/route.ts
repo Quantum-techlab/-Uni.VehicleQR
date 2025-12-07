@@ -7,43 +7,43 @@ export async function POST(req: NextRequest) {
 
     if (!driverId) {
       return NextResponse.json(
-        { error: 'Driver ID is required' },
+        { error: "Driver ID is required" },
         { status: 400 }
       );
     }
 
     // Fetch driver details
     const { data: driver, error: driverError } = await supabase
-      .from('drivers')
-      .select('*')
-      .eq('id', driverId)
+      .from("drivers")
+      .select("*")
+      .eq("id", driverId)
       .single();
 
     if (driverError || !driver) {
       return NextResponse.json(
-        { error: 'Driver not found', found: false },
+        { error: "Driver not found", found: false },
         { status: 404 }
       );
     }
 
     // Log the scan to scan_logs table
     const { data: scanLog, error: logError } = await supabase
-      .from('scan_logs')
+      .from("scan_logs")
       .insert([
         {
           driver_id: driver.id,
           driver_name: driver.full_name,
           vehicle_registration_number: driver.vehicle_registration_number,
           scanned_at: new Date().toISOString(),
-          verified_by: verifiedBy || 'Unknown',
-          status: 'Verified',
+          verified_by: verifiedBy || "Unknown",
+          status: "Verified",
         },
       ])
       .select()
       .single();
 
     if (logError) {
-      console.error('[Scan API] Failed to log scan:', logError);
+      console.error("[Scan API] Failed to log scan:", logError);
       // Continue even if logging fails
     }
 
@@ -53,9 +53,9 @@ export async function POST(req: NextRequest) {
       scanLog,
     });
   } catch (error: any) {
-    console.error('[Scan API] Error:', error);
+    console.error("[Scan API] Error:", error);
     return NextResponse.json(
-      { error: 'Failed to process scan' },
+      { error: "Failed to process scan" },
       { status: 500 }
     );
   }
