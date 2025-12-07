@@ -12,7 +12,7 @@
     --popover-foreground: 0 0% 12%;
     /* Maroon primary (#800000) */
     --primary: 0 100% 25%;
-    --primary-foreground: 48 62% 86%; /* gold-200 for contrast */
+    --primary-foreground: 0 0% 100%; /* white for contrast */
     /* Subtle maroon-tinted surfaces */
     --secondary: 0 40% 96%;
     --secondary-foreground: 0 0% 15%;
