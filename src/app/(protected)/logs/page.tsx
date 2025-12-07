@@ -12,13 +12,12 @@ import { format, startOfDay, startOfWeek, startOfMonth, subDays } from "date-fns
 interface ScanLog {
   id: string;
   driver_id: string;
+  driver_name: string;
+  vehicle_registration_number: string;
   scanned_at: string;
   verified_by: string;
   entry_exit?: string;
-  drivers?: {
-    name: string;
-    vehicle_number: string;
-  };
+  status?: string;
 }
 
 export default function LogsPage() {
@@ -63,7 +62,9 @@ export default function LogsPage() {
       const url = `/api/scan-logs${params.toString() ? `?${params.toString()}` : ""}`;
       const response = await fetch(url);
       const data = await response.json();
-      if (data.logs) {
+      if (Array.isArray(data)) {
+        setLogs(data);
+      } else if (data.logs) {
         setLogs(data.logs);
       }
     } catch (error) {
@@ -93,8 +94,8 @@ export default function LogsPage() {
     try {
       const xlsx = await import("xlsx");
       const exportData = logs.map((log) => ({
-        "Driver Name": log.drivers?.name || "Unknown",
-        "Vehicle Number": log.drivers?.vehicle_number || "Unknown",
+        "Driver Name": log.driver_name || "Unknown",
+        "Vehicle Number": log.vehicle_registration_number || "Unknown",
         "Entry/Exit": log.entry_exit || "Unknown",
         "Verified By": log.verified_by || "Unknown",
         "Date & Time": format(new Date(log.scanned_at), "PPpp"),
@@ -175,8 +176,8 @@ export default function LogsPage() {
                 <TableBody>
                   {logs.map((log) => (
                     <TableRow key={log.id}>
-                      <TableCell className="font-medium">{log.drivers?.name || "Unknown"}</TableCell>
-                      <TableCell>{log.drivers?.vehicle_number || "Unknown"}</TableCell>
+                      <TableCell className="font-medium">{log.driver_name || "Unknown"}</TableCell>
+                      <TableCell>{log.vehicle_registration_number || "Unknown"}</TableCell>
                       <TableCell>{getEntryExitBadge(log.entry_exit)}</TableCell>
                       <TableCell>{log.verified_by || "Unknown"}</TableCell>
                       <TableCell>{format(new Date(log.scanned_at), "PPpp")}</TableCell>
