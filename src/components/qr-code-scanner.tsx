@@ -93,6 +93,28 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
           return;
         }
 
+        // Request camera permission explicitly
+        console.log('[QR Scanner] Requesting camera permission...');
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+            audio: false,
+          });
+          // Stop the stream immediately - we just needed to request permission
+          stream.getTracks().forEach(track => track.stop());
+          console.log('[QR Scanner] Camera permission granted');
+        } catch (permErr: any) {
+          console.error('[QR Scanner] Camera permission error:', permErr);
+          if (permErr.name === 'NotAllowedError') {
+            if (isMounted) {
+              setError('Camera permission was denied. Please enable camera access in your browser settings and try again.');
+              setLoading(false);
+            }
+            return;
+          }
+          // Continue anyway, let html5-qrcode try to handle it
+          console.log('[QR Scanner] Continuing despite permission error, html5-qrcode will handle it');
+        }
         // Wait for the DOM element to be available before initializing scanner
         let qrReaderElement = document.getElementById('qr-reader');
         let retries = 0;
@@ -143,8 +165,21 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
 
         // Render the scanner with better error handling
         try {
+          console.log('[QR Scanner] Starting render...');
           await qrScanner.render(onSuccess, onError);
           console.log('[QR Scanner] Successfully rendered');
+          
+          // Check if video element was created
+          const qrReaderDiv = document.getElementById('qr-reader');
+          const videoElement = qrReaderDiv?.querySelector('video');
+          console.log('[QR Scanner] Video element found:', !!videoElement);
+          if (videoElement) {
+            console.log('[QR Scanner] Video element src:', videoElement.src);
+            console.log('[QR Scanner] Video element srcObject:', videoElement.srcObject);
+            console.log('[QR Scanner] Video readyState:', videoElement.readyState);
+            console.log('[QR Scanner] Video networkState:', videoElement.networkState);
+          }
+          
           console.log('[QR Scanner] Setting camera active and stopping loading');
           
           if (isMounted) {
@@ -158,6 +193,11 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
           }
         } catch (renderErr: any) {
           console.error('[QR Scanner] Render failed:', renderErr);
+          console.error('[QR Scanner] Render error details:', {
+            name: renderErr?.name,
+            message: renderErr?.message,
+            toString: renderErr?.toString?.(),
+          });
           throw renderErr;
         }
       } catch (err: any) {
