@@ -142,12 +142,18 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
         // Render the scanner with better error handling
         try {
           console.log('[QR Scanner] Starting render...');
-          console.log('[QR Scanner] qr-reader element HTML before render:', document.getElementById('qr-reader')?.innerHTML);
           
           await qrScanner.render(onSuccess, onError);
           console.log('[QR Scanner] Successfully rendered');
-          console.log('[QR Scanner] qr-reader element HTML after render:', document.getElementById('qr-reader')?.innerHTML);
-          console.log('[QR Scanner] qr-reader element children count:', document.getElementById('qr-reader')?.children.length);
+          
+          // Find and click the "Request Camera Permissions" button if it exists
+          const cameraPermButton = document.getElementById('html5-qrcode-button-camera-permission');
+          if (cameraPermButton) {
+            console.log('[QR Scanner] Found camera permission button, clicking it...');
+            cameraPermButton.click();
+            // Wait a bit for the permission dialog to appear and be handled
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
           
           // Poll for video element creation (html5-qrcode creates it asynchronously)
           let videoElement = null;
