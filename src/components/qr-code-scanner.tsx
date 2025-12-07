@@ -142,16 +142,26 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
         // Render the scanner with better error handling
         try {
           console.log('[QR Scanner] Starting render...');
+          console.log('[QR Scanner] qr-reader element HTML before render:', document.getElementById('qr-reader')?.innerHTML);
+          
           await qrScanner.render(onSuccess, onError);
           console.log('[QR Scanner] Successfully rendered');
+          console.log('[QR Scanner] qr-reader element HTML after render:', document.getElementById('qr-reader')?.innerHTML);
+          console.log('[QR Scanner] qr-reader element children count:', document.getElementById('qr-reader')?.children.length);
           
           // Poll for video element creation (html5-qrcode creates it asynchronously)
           let videoElement = null;
           let videoCheckRetries = 0;
+          const qrReaderDiv = document.getElementById('qr-reader');
+          
           while (!videoElement && videoCheckRetries < 50) {
             await new Promise(resolve => setTimeout(resolve, 50));
-            const qrReaderDiv = document.getElementById('qr-reader');
             videoElement = qrReaderDiv?.querySelector('video');
+            
+            // Log what's actually in the div
+            if (videoCheckRetries === 0 || videoCheckRetries === 10 || videoCheckRetries === 25 || videoCheckRetries === 49) {
+              console.log(`[QR Scanner] Poll attempt ${videoCheckRetries}: video found=${!!videoElement}, div innerHTML length=${qrReaderDiv?.innerHTML.length}`);
+            }
             videoCheckRetries++;
           }
           
@@ -161,6 +171,9 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
             console.log('[QR Scanner] Video element srcObject:', videoElement.srcObject);
             console.log('[QR Scanner] Video readyState:', videoElement.readyState);
             console.log('[QR Scanner] Video networkState:', videoElement.networkState);
+          } else {
+            // If no video element, log what's actually in the div
+            console.warn('[QR Scanner] No video element found. qr-reader div HTML:', qrReaderDiv?.innerHTML);
           }
           
           console.log('[QR Scanner] Setting camera active and stopping loading');
