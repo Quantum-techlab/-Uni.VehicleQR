@@ -145,10 +145,17 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
           await qrScanner.render(onSuccess, onError);
           console.log('[QR Scanner] Successfully rendered');
           
-          // Check if video element was created
-          const qrReaderDiv = document.getElementById('qr-reader');
-          const videoElement = qrReaderDiv?.querySelector('video');
-          console.log('[QR Scanner] Video element found:', !!videoElement);
+          // Poll for video element creation (html5-qrcode creates it asynchronously)
+          let videoElement = null;
+          let videoCheckRetries = 0;
+          while (!videoElement && videoCheckRetries < 50) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+            const qrReaderDiv = document.getElementById('qr-reader');
+            videoElement = qrReaderDiv?.querySelector('video');
+            videoCheckRetries++;
+          }
+          
+          console.log('[QR Scanner] Video element found after', videoCheckRetries * 50, 'ms:', !!videoElement);
           if (videoElement) {
             console.log('[QR Scanner] Video element src:', videoElement.src);
             console.log('[QR Scanner] Video element srcObject:', videoElement.srcObject);
@@ -159,9 +166,6 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
           console.log('[QR Scanner] Setting camera active and stopping loading');
           
           if (isMounted) {
-            // Small delay to ensure render is complete before updating state
-            await new Promise(resolve => setTimeout(resolve, 100));
-            
             setCameraActive(true);
             setScanner(qrScanner);
             setLoading(false);
