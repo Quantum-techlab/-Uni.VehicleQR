@@ -93,8 +93,20 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
           return;
         }
 
-        // Small delay before initializing to allow cleanup
-        await new Promise(resolve => setTimeout(resolve, 100));
+        // Wait for the DOM element to be available before initializing scanner
+        let qrReaderElement = document.getElementById('qr-reader');
+        let retries = 0;
+        while (!qrReaderElement && retries < 20) {
+          await new Promise(resolve => setTimeout(resolve, 50));
+          qrReaderElement = document.getElementById('qr-reader');
+          retries++;
+        }
+
+        if (!qrReaderElement) {
+          throw new Error('Failed to find qr-reader element in DOM after 1 second');
+        }
+
+        console.log('[QR Scanner] Found qr-reader element, initializing scanner');
 
         // Create scanner with minimal config for mobile compatibility
         // Use minimal constraints to maximize compatibility
