@@ -46,19 +46,27 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormValues) => {
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
+      console.log('[Login] Attempting sign in with:', data.email);
+      const result = await signInWithEmailAndPassword(auth, data.email, data.password);
+      console.log('[Login] Sign in successful:', result.user.email);
+      
       toast({
         title: 'Login Successful',
         description: 'Redirecting to your dashboard...',
       });
-      router.push('/dashboard');
+      
+      // Add a small delay to ensure auth state updates before navigation
+      setTimeout(() => {
+        console.log('[Login] Navigating to dashboard');
+        router.push('/dashboard');
+      }, 500);
     } catch (error: any) {
+      console.error('[Login] Error:', error.message || error);
       toast({
         variant: 'destructive',
         title: 'Login Failed',
         description: error.message || 'An unknown error occurred.',
       });
-    } finally {
       setLoading(false);
     }
   };
