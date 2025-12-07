@@ -4,11 +4,40 @@ import { useEffect, useState } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { Card, CardContent } from './ui/card';
 import { Alert, AlertDescription } from './ui/alert';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+import { Button } from './ui/button';
 
 interface QrCodeScannerProps {
   onScanSuccess: (decodedText: string) => void;
   onScanError?: (errorMessage: string) => void;
+}
+
+function getErrorMessage(err: any): string {
+  if (!err) return 'Unknown error occurred. Please refresh and try again.';
+  
+  const errorName = err.name || '';
+  const errorMessage = err.message || '';
+  
+  if (errorName === 'NotAllowedError') {
+    return 'Camera permission denied. Please enable camera access:\n1. Tap the camera icon in your address bar\n2. Select "Allow" for camera access\n3. Refresh the page';
+  }
+  if (errorName === 'NotFoundError') {
+    return 'No camera device found. Please ensure your device has a working camera.';
+  }
+  if (errorName === 'NotReadableError') {
+    return 'Camera is in use by another app. Please close other apps using the camera and try again.';
+  }
+  if (errorName === 'SecurityError') {
+    return 'This page must be accessed over HTTPS to use the camera. Please use a secure connection.';
+  }
+  if (errorMessage.includes('Permission denied') || errorMessage.includes('permission')) {
+    return 'Camera permission denied. Please enable camera access in your browser settings.';
+  }
+  if (errorMessage.includes('HTTPS')) {
+    return 'HTTPS is required to access the camera. This page must be loaded over a secure connection.';
+  }
+  
+  return `Camera error: ${errorMessage || 'Unknown error'}. Please try refreshing the page or using a different browser.`;
 }
 
 export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps) {
@@ -17,36 +46,29 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const resetScanner = () => {
+    setError(null);
+    setLoading(true);
+  };
+
   useEffect(() => {
+    let isMounted = true;
+
     const initScanner = async () => {
       try {
         setLoading(true);
         setError(null);
 
-        // Request camera permissions explicitly
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ 
-            video: { 
-              facingMode: 'environment',
-              width: { ideal: 1280 },
-              height: { ideal: 720 }
-            } 
-          });
-          // Stop the stream - we just needed permission
-          stream.getTracks().forEach(track => track.stop());
-          console.log('[QR Scanner] Camera permission granted');
-        } catch (permissionError: any) {
-          console.error('[QR Scanner] Camera permission denied:', permissionError);
-          const errorMsg = permissionError.name === 'NotAllowedError' 
-            ? 'Camera permission denied. Please enable camera access in your browser settings.'
-            : permissionError.name === 'NotFoundError'
-            ? 'No camera device found. Please connect a camera.'
-            : `Camera error: ${permissionError.message}`;
-          setError(errorMsg);
-          setLoading(false);
+        // Check if browser supports mediaDevices
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          if (isMounted) {
+            setError('Your browser does not support camera access. Please use Chrome, Firefox, Safari, or Edge.');
+            setLoading(false);
+          }
           return;
         }
 
+        // Create scanner with minimal config for mobile compatibility
         const qrScanner = new Html5QrcodeScanner(
           'qr-reader',
           {
@@ -54,37 +76,50 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
             qrbox: { width: 250, height: 250 },
             rememberLastUsedCamera: true,
             supportedScanTypes: [],
+            disableFlip: false,
           } as any,
           false
         );
 
-        qrScanner.render(
-          (decodedText: string) => {
-            console.log('[QR Scanner] Scan successful:', decodedText);
+        // Add success callback
+        const onSuccess = (decodedText: string) => {
+          console.log('[QR Scanner] Scan successful:', decodedText);
+          if (isMounted) {
             onScanSuccess(decodedText);
-          },
-          (errorMessage: string) => {
-            // Suppress repeated error messages
-            console.debug('[QR Scanner] Scan error:', errorMessage);
-            if (onScanError) {
-              onScanError(errorMessage);
-            }
           }
-        );
+        };
 
-        setCameraActive(true);
-        setScanner(qrScanner);
-        setLoading(false);
+        // Add error callback - but don't treat it as a fatal error
+        const onError = (errorMessage: string) => {
+          // Only log, don't show UI error for scanning errors
+          console.debug('[QR Scanner] Scan attempt:', errorMessage);
+          if (onScanError) {
+            onScanError(errorMessage);
+          }
+        };
+
+        // Render the scanner
+        await qrScanner.render(onSuccess, onError);
+
+        if (isMounted) {
+          setCameraActive(true);
+          setScanner(qrScanner);
+          setLoading(false);
+        }
       } catch (err: any) {
         console.error('[QR Scanner] Initialization error:', err);
-        setError(`Failed to initialize camera: ${err.message || 'Unknown error'}. Please refresh the page and ensure camera permissions are granted.`);
-        setLoading(false);
+        if (isMounted) {
+          const errorMessage = getErrorMessage(err);
+          setError(errorMessage);
+          setLoading(false);
+        }
       }
     };
 
     initScanner();
 
     return () => {
+      isMounted = false;
       if (scanner) {
         try {
           scanner.pause();
@@ -94,7 +129,7 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
         }
       }
     };
-  }, [scanner]);
+  }, []);
 
   if (loading) {
     return (
@@ -111,10 +146,20 @@ export function QrCodeScanner({ onScanSuccess, onScanError }: QrCodeScannerProps
 
   if (error) {
     return (
-      <Alert variant="destructive">
-        <AlertTriangle className="h-4 w-4" />
-        <AlertDescription>{error}</AlertDescription>
-      </Alert>
+      <div className="w-full space-y-4">
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription className="whitespace-pre-line">{error}</AlertDescription>
+        </Alert>
+        <Button 
+          onClick={resetScanner}
+          variant="outline"
+          className="w-full gap-2"
+        >
+          <RefreshCw className="h-4 w-4" />
+          Retry
+        </Button>
+      </div>
     );
   }
 
