@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { motion } from 'framer-motion';
+import React from "react";
+import { motion } from "framer-motion";
 
 export function QRCode3D() {
   return (
@@ -9,7 +9,7 @@ export function QRCode3D() {
       className="relative w-full h-96 flex items-center justify-center"
       initial={{ opacity: 0, scale: 0.8 }}
       whileInView={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.8, ease: 'easeOut' }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
       viewport={{ once: true }}
     >
       <svg
@@ -25,7 +25,12 @@ export function QRCode3D() {
           </linearGradient>
           <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
             <feDropShadow dx="5" dy="5" stdDeviation="8" floodOpacity="0.3" />
-            <feDropShadow dx="10" dy="10" stdDeviation="15" floodOpacity="0.15" />
+            <feDropShadow
+              dx="10"
+              dy="10"
+              stdDeviation="15"
+              floodOpacity="0.15"
+            />
           </filter>
           <filter id="glow">
             <feGaussianBlur stdDeviation="3" result="coloredBlur" />
@@ -98,14 +103,28 @@ export function QRCode3D() {
                 y={y}
                 width="8"
                 height="8"
-                fill={Math.random() > 0.5 ? '#1f2937' : 'white'}
+                fill={Math.random() > 0.5 ? "#1f2937" : "white"}
               />
             );
           })}
 
           {/* Timing pattern lines */}
-          <line x1="85" y1="125" x2="215" y2="125" stroke="#374151" strokeWidth="2" />
-          <line x1="125" y1="85" x2="125" y2="215" stroke="#374151" strokeWidth="2" />
+          <line
+            x1="85"
+            y1="125"
+            x2="215"
+            y2="125"
+            stroke="#374151"
+            strokeWidth="2"
+          />
+          <line
+            x1="125"
+            y1="85"
+            x2="125"
+            y2="215"
+            stroke="#374151"
+            strokeWidth="2"
+          />
         </g>
 
         {/* Scanning indicator lines */}
@@ -163,10 +182,34 @@ export function QRCode3D() {
         </g>
 
         {/* Corner accents */}
-        <circle cx="75" cy="75" r="4" fill="url(#qrGradient)" filter="url(#glow)" />
-        <circle cx="215" cy="75" r="4" fill="url(#qrGradient)" filter="url(#glow)" />
-        <circle cx="75" cy="215" r="4" fill="url(#qrGradient)" filter="url(#glow)" />
-        <circle cx="215" cy="215" r="4" fill="url(#qrGradient)" filter="url(#glow)" />
+        <circle
+          cx="75"
+          cy="75"
+          r="4"
+          fill="url(#qrGradient)"
+          filter="url(#glow)"
+        />
+        <circle
+          cx="215"
+          cy="75"
+          r="4"
+          fill="url(#qrGradient)"
+          filter="url(#glow)"
+        />
+        <circle
+          cx="75"
+          cy="215"
+          r="4"
+          fill="url(#qrGradient)"
+          filter="url(#glow)"
+        />
+        <circle
+          cx="215"
+          cy="215"
+          r="4"
+          fill="url(#qrGradient)"
+          filter="url(#glow)"
+        />
       </svg>
 
       {/* Animated scan particles */}
@@ -182,14 +225,14 @@ export function QRCode3D() {
               key={i}
               className="absolute inset-0 border-2 border-transparent rounded-lg"
               style={{
-                borderTopColor: '#3b82f6',
-                borderRightColor: '#8b5cf6',
+                borderTopColor: "#3b82f6",
+                borderRightColor: "#8b5cf6",
               }}
               animate={{ rotate: 360 }}
               transition={{
                 duration: 4 + i * 0.5,
                 repeat: Infinity,
-                ease: 'linear',
+                ease: "linear",
               }}
             />
           ))}
