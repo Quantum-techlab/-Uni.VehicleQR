@@ -33,6 +33,7 @@ SUPABASE_QR_FOLDER=QRcode
 ### 3. Deploy
 
 Push your changes to GitHub, and Vercel will automatically:
+
 - Detect the new environment variables
 - Build the project
 - Deploy to production
@@ -40,6 +41,7 @@ Push your changes to GitHub, and Vercel will automatically:
 ### 4. Verify
 
 After deployment, check that:
+
 - The landing page loads without errors
 - Login page works
 - You can register a driver
@@ -48,6 +50,7 @@ After deployment, check that:
 ## Troubleshooting
 
 If you get "Missing environment variables" error:
+
 - Verify all environment variables are set in Vercel
 - Make sure they match exactly (case-sensitive)
 - Redeploy after adding variables
@@ -55,6 +58,7 @@ If you get "Missing environment variables" error:
 ## Local Development
 
 For local development, use `.env.local`:
+
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=your-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-key

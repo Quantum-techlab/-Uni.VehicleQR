@@ -26,11 +26,20 @@ import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
+import { compressImage } from '@/lib/compress-image';
+
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
 const driverSchema = z.object({
   fullName: z.string().min(3, 'Full name must be at least 3 characters.'),
   nin: z.string().min(5, 'A valid ID number is required.'),
-  passportPhoto: z.instanceof(File).refine((file) => file.size > 0, 'Passport photo is required.'),
+  passportPhoto: z
+    .instanceof(File)
+    .refine((file) => file.size > 0, 'Passport photo is required.')
+    .refine(
+      (file) => file.size <= MAX_FILE_SIZE,
+      `Photo must be less than 2MB. Current size: ${(MAX_FILE_SIZE / 1024 / 1024).toFixed(1)}MB`,
+    ),
   phoneNumber: z.string().min(10, 'A valid phone number is required.'),
   email: z.string().email('Invalid email address.'),
   address: z.string().min(10, 'Address is required.'),
@@ -156,14 +165,30 @@ export default function RegisterDriverPage() {
                             <Input 
                                 type="file" 
                                 accept="image/*"
-                                onChange={(e) => {
+                                onChange={async (e) => {
                                     const file = e.target.files?.[0];
-                                    if(file) onChange(file);
+                                    if(file) {
+                                      try {
+                                        const compressed = await compressImage(file);
+                                        onChange(compressed);
+                                        if (compressed.size < file.size) {
+                                          toast({
+                                            description: `Image compressed from ${(file.size / 1024 / 1024).toFixed(2)}MB to ${(compressed.size / 1024 / 1024).toFixed(2)}MB`,
+                                          });
+                                        }
+                                      } catch (error) {
+                                        toast({
+                                          variant: 'destructive',
+                                          title: 'Compression failed',
+                                          description: 'Could not compress image. Please try a different file.',
+                                        });
+                                      }
+                                    }
                                 }}
                                 {...rest}
                             />
                         </FormControl>
-                        <FormDescription>Upload a clear passport-style photo of the driver.</FormDescription>
+                        <FormDescription>Upload a clear passport-style photo of the driver. Max 2MB (automatically compressed).</FormDescription>
                         <FormMessage />
                     </FormItem>
                   )}

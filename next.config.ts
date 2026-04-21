@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  serverRuntimeConfig: {
+    // This value will only be available server-side
+    maxBodySize: '5mb',
+  },
   images: {
     remotePatterns: [
       {
