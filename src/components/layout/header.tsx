@@ -1,8 +1,7 @@
 "use client";
 
-import { useAuth } from "@/lib/hooks/use-auth";
-import { auth } from "@/lib/firebase";
-import { signOut } from "firebase/auth";
+import { useAuthUser } from "@/lib/hooks/use-auth";
+import { supabaseClient } from "@/lib/supabase-client";
 import { usePathname, useRouter } from "next/navigation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,12 +20,12 @@ import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 
 export function Header() {
-  const { user } = useAuth();
+  const { user } = useAuthUser();
   const router = useRouter();
   const pathname = usePathname();
 
   const handleLogout = async () => {
-    await signOut(auth);
+    await supabaseClient.auth.signOut();
     router.push("/login");
   };
 

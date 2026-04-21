@@ -1,13 +1,12 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
-import { Button } from '@/components/ui/button';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { supabaseClient } from "@/lib/supabase-client";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -15,17 +14,25 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
-import { Icons } from '@/components/icons';
-import Link from 'next/link';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
+import { Icons } from "@/components/icons";
+import Link from "next/link";
 
 const loginSchema = z.object({
-  email: z.string().email({ message: 'Invalid email address.' }),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  email: z.string().email({ message: "Invalid email address." }),
+  password: z
+    .string()
+    .min(6, { message: "Password must be at least 6 characters." }),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -38,34 +45,43 @@ export default function LoginPage() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
-      password: '',
+      email: "",
+      password: "",
     },
   });
 
   const onSubmit = async (data: LoginFormValues) => {
     setLoading(true);
     try {
-      console.log('[Login] Attempting sign in with:', data.email);
-      const result = await signInWithEmailAndPassword(auth, data.email, data.password);
-      console.log('[Login] Sign in successful:', result.user.email);
-      
+      console.log("[Login] Attempting sign in with:", data.email);
+      const { data: authData, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: data.email,
+          password: data.password,
+        });
+
+      if (error) {
+        throw error;
+      }
+
+      console.log("[Login] Sign in successful:", authData.user?.email);
+
       toast({
-        title: 'Login Successful',
-        description: 'Redirecting to your dashboard...',
+        title: "Login Successful",
+        description: "Redirecting to your dashboard...",
       });
-      
+
       // Add a small delay to ensure auth state updates before navigation
       setTimeout(() => {
-        console.log('[Login] Navigating to dashboard');
-        router.push('/dashboard');
+        console.log("[Login] Navigating to dashboard");
+        router.push("/dashboard");
       }, 500);
     } catch (error: any) {
-      console.error('[Login] Error:', error.message || error);
+      console.error("[Login] Error:", error.message || error);
       toast({
-        variant: 'destructive',
-        title: 'Login Failed',
-        description: error.message || 'An unknown error occurred.',
+        variant: "destructive",
+        title: "Login Failed",
+        description: error.message || "An unknown error occurred.",
       });
       setLoading(false);
     }
@@ -74,20 +90,26 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm">
-        <Link href="/" className="mb-6 flex items-center justify-center gap-2 text-primary">
+        <Link
+          href="/"
+          className="mb-6 flex items-center justify-center gap-2 text-primary"
+        >
           <Icons.Logo className="h-10 w-10" />
-           <span className="text-xl font-bold">
-              UniIlorin VehiclePass
-            </span>
+          <span className="text-xl font-bold">UniIlorin VehiclePass</span>
         </Link>
         <Card>
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-headline">Admin Portal</CardTitle>
+            <CardTitle className="text-2xl font-headline">
+              Admin Portal
+            </CardTitle>
             <CardDescription>Please sign in to continue</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
                 <FormField
                   control={form.control}
                   name="email"
@@ -95,7 +117,11 @@ export default function LoginPage() {
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder="admin@unilorin.edu.ng" {...field} />
+                        <Input
+                          type="email"
+                          placeholder="admin@unilorin.edu.ng"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -108,7 +134,11 @@ export default function LoginPage() {
                     <FormItem>
                       <FormLabel>Password</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="••••••••" {...field} />
+                        <Input
+                          type="password"
+                          placeholder="••••••••"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -123,9 +153,12 @@ export default function LoginPage() {
           </CardContent>
         </Card>
         <div className="mt-6 text-center text-sm">
-            <Link href="/" className="text-muted-foreground transition-colors hover:text-primary">
-                &larr; Back to Home
-            </Link>
+          <Link
+            href="/"
+            className="text-muted-foreground transition-colors hover:text-primary"
+          >
+            &larr; Back to Home
+          </Link>
         </div>
       </div>
     </div>

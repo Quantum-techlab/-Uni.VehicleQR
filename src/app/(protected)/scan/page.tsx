@@ -1,8 +1,8 @@
-﻿'use client';
+﻿"use client";
 
-import { useState } from 'react';
-import { useAuth } from '@/lib/hooks/use-auth';
-import { QrCodeScanner } from '@/components/qr-code-scanner';
+import { useState } from "react";
+import { useAuthUser } from "@/lib/hooks/use-auth";
+import { QrCodeScanner } from "@/components/qr-code-scanner";
 import {
   Card,
   CardContent,
@@ -10,10 +10,10 @@ import {
   CardHeader,
   CardTitle,
   CardFooter,
-} from '@/components/ui/card';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
+} from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +21,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 import {
   Loader2,
   AlertTriangle,
@@ -31,7 +31,7 @@ import {
   Ticket,
   LogIn,
   LogOut,
-} from 'lucide-react';
+} from "lucide-react";
 
 type Driver = {
   id: string;
@@ -50,68 +50,72 @@ type Driver = {
 };
 
 type ScanStatus =
-  | 'idle'
-  | 'scanning'
-  | 'loading'
-  | 'success'
-  | 'error'
-  | 'not_found'
-  | 'selecting_entry_exit';
+  | "idle"
+  | "scanning"
+  | "loading"
+  | "success"
+  | "error"
+  | "not_found"
+  | "selecting_entry_exit";
 
 export default function ScanPage() {
-  const { user } = useAuth();
-  const [status, setStatus] = useState<ScanStatus>('idle');
+  const { user } = useAuthUser();
+  const [status, setStatus] = useState<ScanStatus>("idle");
   const [scannedDriver, setScannedDriver] = useState<Driver | null>(null);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [tempDriverId, setTempDriverId] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState("");
+  const [tempDriverId, setTempDriverId] = useState<string>("");
   const [isLoggingEntryExit, setIsLoggingEntryExit] = useState(false);
-  const [selectedAction, setSelectedAction] = useState<'entering' | 'leaving' | null>(null);
+  const [selectedAction, setSelectedAction] = useState<
+    "entering" | "leaving" | null
+  >(null);
 
   const handleScanSuccess = async (decodedText: string) => {
-    setStatus('loading');
+    setStatus("loading");
     setScannedDriver(null);
     setTempDriverId(decodedText);
 
     try {
       if (!user?.email) {
-        throw new Error('Admin user not found.');
+        throw new Error("Admin user not found.");
       }
 
       // Only fetch driver info - do NOT log yet
-      const response = await fetch(`/api/drivers/lookup?id=${encodeURIComponent(decodedText)}`);
+      const response = await fetch(
+        `/api/drivers/lookup?id=${encodeURIComponent(decodedText)}`,
+      );
 
       const data = await response.json();
 
       if (!response.ok || !data.driver) {
-        setStatus('not_found');
+        setStatus("not_found");
         return;
       }
 
       setScannedDriver(data.driver);
-      setStatus('selecting_entry_exit');
+      setStatus("selecting_entry_exit");
     } catch (error: any) {
-      setStatus('error');
-      setErrorMessage(error.message || 'An unexpected error occurred.');
+      setStatus("error");
+      setErrorMessage(error.message || "An unexpected error occurred.");
     }
   };
 
   const handleEntryExitSelection = async (
-    entryExit: 'entering' | 'leaving'
+    entryExit: "entering" | "leaving",
   ) => {
     // Prevent double-clicks
     if (isLoggingEntryExit || selectedAction) return;
-    
+
     setSelectedAction(entryExit);
     setIsLoggingEntryExit(true);
     try {
       if (!user?.email) {
-        throw new Error('Admin user not found.');
+        throw new Error("Admin user not found.");
       }
 
-      const response = await fetch('/api/scan', {
-        method: 'POST',
+      const response = await fetch("/api/scan", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           driverId: tempDriverId,
@@ -121,29 +125,29 @@ export default function ScanPage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to log scan');
+        throw new Error("Failed to log scan");
       }
 
-      setStatus('success');
+      setStatus("success");
     } catch (error: any) {
-      setStatus('error');
-      setErrorMessage(error.message || 'Failed to log scan');
+      setStatus("error");
+      setErrorMessage(error.message || "Failed to log scan");
     } finally {
       setIsLoggingEntryExit(false);
     }
   };
 
   const resetScanner = () => {
-    setStatus('idle');
+    setStatus("idle");
     setScannedDriver(null);
-    setErrorMessage('');
-    setTempDriverId('');
+    setErrorMessage("");
+    setTempDriverId("");
     setSelectedAction(null);
   };
 
   const renderResult = () => {
     switch (status) {
-      case 'loading':
+      case "loading":
         return (
           <div className="flex flex-col items-center justify-center gap-4 text-center">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -151,7 +155,7 @@ export default function ScanPage() {
           </div>
         );
 
-      case 'selecting_entry_exit':
+      case "selecting_entry_exit":
         if (!scannedDriver) return null;
         return (
           <Dialog open={true}>
@@ -186,11 +190,11 @@ export default function ScanPage() {
                 </Button>
                 <Button
                   variant="default"
-                  onClick={() => handleEntryExitSelection('entering')}
+                  onClick={() => handleEntryExitSelection("entering")}
                   disabled={isLoggingEntryExit || selectedAction !== null}
                   className="gap-2"
                 >
-                  {selectedAction === 'entering' && (
+                  {selectedAction === "entering" && (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   )}
                   <LogIn className="h-4 w-4" />
@@ -198,11 +202,11 @@ export default function ScanPage() {
                 </Button>
                 <Button
                   variant="default"
-                  onClick={() => handleEntryExitSelection('leaving')}
+                  onClick={() => handleEntryExitSelection("leaving")}
                   disabled={isLoggingEntryExit || selectedAction !== null}
                   className="gap-2"
                 >
-                  {selectedAction === 'leaving' && (
+                  {selectedAction === "leaving" && (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   )}
                   <LogOut className="h-4 w-4" />
@@ -213,7 +217,7 @@ export default function ScanPage() {
           </Dialog>
         );
 
-      case 'success':
+      case "success":
         if (!scannedDriver) return null;
         return (
           <Card className="w-full">
@@ -265,17 +269,17 @@ export default function ScanPage() {
           </Card>
         );
 
-      case 'not_found':
-      case 'error':
+      case "not_found":
+      case "error":
         return (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>
-              {status === 'not_found' ? 'Driver Not Found' : 'Scan Error'}
+              {status === "not_found" ? "Driver Not Found" : "Scan Error"}
             </AlertTitle>
             <AlertDescription>
-              {status === 'not_found'
-                ? 'No driver record was found for this QR code.'
+              {status === "not_found"
+                ? "No driver record was found for this QR code."
                 : errorMessage}
             </AlertDescription>
             <Button

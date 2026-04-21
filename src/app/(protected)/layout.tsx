@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/lib/hooks/use-auth';
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuthUser } from "@/lib/hooks/use-auth";
 import {
   SidebarProvider,
   Sidebar,
@@ -10,22 +10,25 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarInset,
-} from '@/components/ui/sidebar';
-import { SidebarNav, SidebarHeaderContent } from '@/components/layout/sidebar-nav';
-import { Header } from '@/components/layout/header';
-import { LoadingScreen } from '@/components/layout/loading-screen';
+} from "@/components/ui/sidebar";
+import {
+  SidebarNav,
+  SidebarHeaderContent,
+} from "@/components/layout/sidebar-nav";
+import { Header } from "@/components/layout/header";
+import { LoadingScreen } from "@/components/layout/loading-screen";
 
 export default function ProtectedLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading } = useAuthUser();
   const router = useRouter();
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push('/login');
+      router.push("/login");
     }
   }, [user, loading, router]);
 

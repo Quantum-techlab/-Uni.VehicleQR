@@ -1,51 +1,60 @@
 "use client";
 
 import React, { useState, useEffect, createContext, ReactNode } from "react";
-import { onAuthStateChanged, User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { Session } from "@supabase/supabase-js";
+import { supabaseClient } from "@/lib/supabase-client";
 import { LoadingScreen } from "@/components/layout/loading-screen";
 
 interface AuthContextType {
-  user: User | null;
+  session: Session | null;
   loading: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
+  undefined,
 );
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // Set a timeout to prevent infinite loading
     const timeoutId = setTimeout(() => {
       console.warn(
-        "[Auth] Timeout: Firebase auth took too long, proceeding without user"
+        "[Auth] Timeout: Supabase auth took too long, proceeding without session",
       );
       setLoading(false);
     }, 5000); // 5 second timeout
 
     try {
-      const unsubscribe = onAuthStateChanged(
-        auth,
-        (user) => {
-          clearTimeout(timeoutId);
-          setUser(user);
-          setLoading(false);
-          console.log("[Auth] User state:", user?.email || "anonymous");
-        },
-        (error) => {
-          clearTimeout(timeoutId);
-          console.error("[Auth] Firebase error:", error?.message || error);
-          setLoading(false);
-        }
-      );
+      // Check current session
+      supabaseClient.auth.getSession().then(({ data: { session } }) => {
+        clearTimeout(timeoutId);
+        setSession(session);
+        setLoading(false);
+        console.log(
+          "[Auth] Session state:",
+          session?.user?.email || "anonymous",
+        );
+      });
+
+      // Subscribe to auth state changes
+      const {
+        data: { subscription },
+      } = supabaseClient.auth.onAuthStateChange((event, session) => {
+        clearTimeout(timeoutId);
+        setSession(session);
+        console.log(
+          "[Auth] Auth state changed:",
+          event,
+          session?.user?.email || "anonymous",
+        );
+      });
 
       return () => {
         clearTimeout(timeoutId);
-        unsubscribe();
+        subscription?.unsubscribe();
       };
     } catch (err) {
       clearTimeout(timeoutId);
@@ -59,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading }}>
+    <AuthContext.Provider value={{ session, loading }}>
       {children}
     </AuthContext.Provider>
   );

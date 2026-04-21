@@ -17,12 +17,12 @@ const customFetch = (url: RequestInfo | URL, init?: RequestInit) => {
 // Lazy-init pattern: avoid throwing at module import time so builds (which run without
 // runtime env vars on some platforms) don't fail. The real client is created on first use
 // and will throw a clear error if required env vars are missing at runtime.
-let _supabase: ReturnType<typeof createClient> | null = null;
+let _supabase: any = null;
 
 function createSupabaseClient() {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error(
-      "Missing Supabase environment variables: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY"
+      "Missing Supabase environment variables: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY",
     );
   }
 
@@ -61,7 +61,7 @@ export const supabase: any = new Proxy(
       client[prop] = val;
       return true;
     },
-  }
+  },
 );
 
 /**
@@ -75,7 +75,7 @@ export async function uploadBufferToSupabase(
   bucket: string,
   path: string,
   buffer: Buffer,
-  contentType?: string
+  contentType?: string,
 ) {
   try {
     console.log(`[Supabase] Uploading to bucket: ${bucket}, path: ${path}`);

@@ -21,6 +21,14 @@ import {
 import { Icons } from '@/components/icons';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+import { QRCode3D } from '@/components/qr-code-3d';
 
 const features = [
   {
@@ -179,31 +187,44 @@ export default function LandingPage() {
                 Streamlining campus security with powerful, easy-to-use tools.
               </p>
             </div>
-            <div className="grid gap-8 md:grid-cols-3">
-              {features.map((feature, index) => (
-                <motion.div
-                  key={index}
-                  variants={cardVariants}
-                  initial="initial"
-                  whileHover="hover"
-                  transition={{ duration: 0.3, ease: 'easeOut' }}
-                >
-                  <Card
-                    className="h-full transform-gpu bg-background"
-                  >
-                    <CardHeader className="items-center text-center">
-                      {feature.icon}
-                      <CardTitle className="mt-4 font-headline">{feature.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-center text-muted-foreground">
-                        {feature.description}
-                      </p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
+            <Carousel
+              opts={{
+                align: 'center',
+                loop: true,
+              }}
+              className="w-full"
+            >
+              <CarouselContent>
+                {features.map((feature, index) => (
+                  <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+                    <motion.div
+                      variants={cardVariants}
+                      initial="initial"
+                      whileHover="hover"
+                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                    >
+                      <Card className="h-full transform-gpu bg-background">
+                        <CardHeader className="items-center text-center">
+                          {feature.icon}
+                          <CardTitle className="mt-4 font-headline">
+                            {feature.title}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-center text-muted-foreground">
+                            {feature.description}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <div className="flex justify-center gap-2 mt-8">
+                <CarouselPrevious className="relative position-static" />
+                <CarouselNext className="relative position-static" />
+              </div>
+            </Carousel>
           </div>
         </motion.section>
         
@@ -228,7 +249,7 @@ export default function LandingPage() {
                     </p>
                 </div>
                  <div className="order-1 md:order-2 flex justify-center">
-                    <Image src="https://storage.googleapis.com/aai-web-samples/public/unilorin-gate.jpg" alt="University Gate" width={600} height={400} className="rounded-lg shadow-lg" data-ai-hint="university gate" />
+                    <QRCode3D />
                 </div>
             </div>
         </motion.section>
