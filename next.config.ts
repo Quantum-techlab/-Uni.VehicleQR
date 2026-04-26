@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   },
   serverRuntimeConfig: {
     // This value will only be available server-side
-    maxBodySize: '5mb',
+    maxBodySize: "5mb",
   },
   images: {
     remotePatterns: [

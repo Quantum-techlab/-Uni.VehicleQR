@@ -4,7 +4,10 @@
  * @param maxSizeInMB - Maximum size in MB (default: 1.5MB)
  * @returns Compressed file blob
  */
-export async function compressImage(file: File, maxSizeInMB: number = 1.5): Promise<File> {
+export async function compressImage(
+  file: File,
+  maxSizeInMB: number = 1.5,
+): Promise<File> {
   // If file is already small enough, return it as-is
   if (file.size <= maxSizeInMB * 1024 * 1024) {
     return file;
@@ -20,7 +23,7 @@ export async function compressImage(file: File, maxSizeInMB: number = 1.5): Prom
         img.src = event.target?.result as string;
 
         img.onload = () => {
-          const canvas = document.createElement('canvas');
+          const canvas = document.createElement("canvas");
           let width = img.width;
           let height = img.height;
 
@@ -41,9 +44,9 @@ export async function compressImage(file: File, maxSizeInMB: number = 1.5): Prom
           canvas.width = width;
           canvas.height = height;
 
-          const ctx = canvas.getContext('2d');
+          const ctx = canvas.getContext("2d");
           if (!ctx) {
-            reject(new Error('Could not get canvas context'));
+            reject(new Error("Could not get canvas context"));
             return;
           }
 
@@ -55,7 +58,7 @@ export async function compressImage(file: File, maxSizeInMB: number = 1.5): Prom
 
           // Iteratively reduce quality until file size is acceptable
           do {
-            compressed = canvas.toDataURL('image/jpeg', quality);
+            compressed = canvas.toDataURL("image/jpeg", quality);
             quality -= 0.05;
           } while (
             compressed.length > maxSizeInMB * 1024 * 1024 * 1.33 && // 1.33 factor for base64 encoding
@@ -66,19 +69,21 @@ export async function compressImage(file: File, maxSizeInMB: number = 1.5): Prom
           canvas.toBlob(
             (blob) => {
               if (blob) {
-                const compressedFile = new File([blob], file.name, { type: 'image/jpeg' });
+                const compressedFile = new File([blob], file.name, {
+                  type: "image/jpeg",
+                });
                 resolve(compressedFile);
               } else {
-                reject(new Error('Failed to compress image'));
+                reject(new Error("Failed to compress image"));
               }
             },
-            'image/jpeg',
+            "image/jpeg",
             quality,
           );
         };
 
         img.onerror = () => {
-          reject(new Error('Failed to load image'));
+          reject(new Error("Failed to load image"));
         };
       } catch (error) {
         reject(error);
@@ -86,7 +91,7 @@ export async function compressImage(file: File, maxSizeInMB: number = 1.5): Prom
     };
 
     reader.onerror = () => {
-      reject(new Error('Failed to read file'));
+      reject(new Error("Failed to read file"));
     };
   });
 }

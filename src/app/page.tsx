@@ -24,6 +24,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { QRCode3D } from "@/components/qr-code-3d";
+import { useEffect, useRef } from "react";
 
 const features = [
   {
@@ -47,10 +48,22 @@ const features = [
 ];
 
 const techStack = [
-  { icon: <Database className="h-8 w-8" />, name: "Firebase" },
-  { icon: <ShieldCheck className="h-8 w-8" />, name: "Firestore" },
-  { icon: <Wind className="h-8 w-8" />, name: "TailwindCSS" },
-  { icon: <Code className="h-8 w-8" />, name: "Next.js" },
+  {
+    icon: <Database className="h-8 w-8" />,
+    name: "Supabase",
+    desc: "Backend & Auth",
+  },
+  {
+    icon: <Code className="h-8 w-8" />,
+    name: "Next.js 15",
+    desc: "Full-Stack Framework",
+  },
+  {
+    icon: <ShieldCheck className="h-8 w-8" />,
+    name: "TypeScript",
+    desc: "Type Safety",
+  },
+  { icon: <Wind className="h-8 w-8" />, name: "TailwindCSS", desc: "Styling" },
 ];
 
 const sectionVariants = {
@@ -72,6 +85,32 @@ const cardVariants = {
 };
 
 export default function LandingPage() {
+  const carouselRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!carouselRef.current?.api) return;
+
+    const api = carouselRef.current.api;
+    const handleAutoplay = () => {
+      const scrollNext = () => api.scrollNext();
+      const intervalId = setInterval(scrollNext, 5000);
+
+      const handleInteraction = () => {
+        clearInterval(intervalId);
+      };
+
+      // Stop autoplay on user interaction
+      api.on("settle", handleInteraction);
+
+      return () => {
+        clearInterval(intervalId);
+        api.off("settle", handleInteraction);
+      };
+    };
+
+    handleAutoplay();
+  }, []);
+
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <motion.header
@@ -104,9 +143,6 @@ export default function LandingPage() {
               About
             </Link>
           </nav>
-          <Link href="/login">
-            <Button>Admin Login</Button>
-          </Link>
         </div>
       </motion.header>
 
@@ -120,7 +156,7 @@ export default function LandingPage() {
           viewport={{ once: true, amount: 0.2 }}
         >
           <div
-            className="absolute inset-0 bg-contain bg-center opacity-30"
+            className="absolute inset-0 bg-contain bg-center opacity-30 pointer-events-none"
             style={{ backgroundImage: "url('/security-bg.svg')" }}
           ></div>
           <div className="container mx-auto px-4 text-center">
@@ -156,11 +192,14 @@ export default function LandingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.8 }}
               >
-                <Link href="/login" className="inline-block cursor-pointer">
-                  <Button size="lg" className="group cursor-pointer">
+                <Link
+                  href="/login"
+                  className="inline-flex items-center justify-center gap-2 h-11 rounded-md px-8 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                >
+                  <span className="group flex items-center gap-2">
                     Get Started
-                    <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                  </Button>
+                    <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </span>
                 </Link>
               </motion.div>
             </div>
@@ -185,6 +224,7 @@ export default function LandingPage() {
               </p>
             </div>
             <Carousel
+              ref={carouselRef}
               opts={{
                 align: "center",
                 loop: true,
@@ -275,15 +315,24 @@ export default function LandingPage() {
             <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
               Built using a modern web stack for a fast and reliable experience.
             </p>
-            <div className="mt-10 flex flex-wrap justify-center gap-x-12 gap-y-8">
+            <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
               {techStack.map((tech, index) => (
-                <div
+                <motion.div
                   key={index}
-                  className="flex flex-col items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                  className="flex flex-col items-center gap-3 rounded-lg border border-border/50 bg-background p-6 hover:border-primary/50 hover:shadow-lg transition-all"
                 >
-                  {tech.icon}
-                  <span className="font-semibold">{tech.name}</span>
-                </div>
+                  <div className="text-primary">{tech.icon}</div>
+                  <span className="font-semibold text-foreground">
+                    {tech.name}
+                  </span>
+                  <p className="text-xs text-muted-foreground text-center">
+                    {tech.desc}
+                  </p>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -294,14 +343,119 @@ export default function LandingPage() {
         id="contact"
         className="w-full bg-primary text-primary-foreground"
       >
-        <div className="container mx-auto px-4 py-8 text-center">
-          <p className="text-sm">
-            © {new Date().getFullYear()} University of Ilorin
-          </p>
-          <p className="mt-2 text-xs text-primary-foreground/80">
-            Developed by Abdulrasaq Abdulrasaq Alatare, Department of
-            Information Technology
-          </p>
+        <div className="container mx-auto px-4 py-12 md:py-16">
+          <div className="grid gap-8 md:grid-cols-4 mb-8">
+            {/* Branding Section */}
+            <div className="flex flex-col gap-3">
+              <Link href="/" className="flex items-center gap-2 mb-2">
+                <Icons.Logo className="h-8 w-8 text-accent" />
+                <span className="font-bold text-lg">VehiclePass</span>
+              </Link>
+              <p className="text-sm text-primary-foreground/80">
+                Secure campus vehicle verification system powered by modern
+                technology.
+              </p>
+            </div>
+
+            {/* Quick Links */}
+            <div className="flex flex-col gap-3">
+              <h3 className="font-semibold text-accent">Quick Links</h3>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link
+                    href="#home"
+                    className="hover:text-accent transition-colors"
+                  >
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="#features"
+                    className="hover:text-accent transition-colors"
+                  >
+                    Features
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="#about"
+                    className="hover:text-accent transition-colors"
+                  >
+                    About
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="#tech"
+                    className="hover:text-accent transition-colors"
+                  >
+                    Technology
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* University Info */}
+            <div className="flex flex-col gap-3">
+              <h3 className="font-semibold text-accent">
+                University of Ilorin
+              </h3>
+              <ul className="space-y-2 text-sm text-primary-foreground/80">
+                <li>Ilorin, Kwara State</li>
+                <li>Nigeria</li>
+              </ul>
+              <div className="mt-2">
+                <p className="text-xs font-medium">
+                  Department of Information Technology
+                </p>
+              </div>
+            </div>
+
+            {/* Support */}
+            <div className="flex flex-col gap-3">
+              <h3 className="font-semibold text-accent">Support</h3>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <a
+                    href="mailto:admin@unilorin.edu.ng"
+                    className="hover:text-accent transition-colors"
+                  >
+                    admin@unilorin.edu.ng
+                  </a>
+                </li>
+                <li>
+                  <p className="text-primary-foreground/80">
+                    Campus Security Office
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="border-t border-primary-foreground/20 pt-8">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+              <p className="text-primary-foreground/80">
+                © {new Date().getFullYear()} University of Ilorin. All rights
+                reserved.
+              </p>
+              <div className="flex gap-4 text-primary-foreground/80">
+                <Link href="#" className="hover:text-accent transition-colors">
+                  Privacy Policy
+                </Link>
+                <span>•</span>
+                <Link href="#" className="hover:text-accent transition-colors">
+                  Terms of Service
+                </Link>
+              </div>
+            </div>
+            <p className="mt-4 text-center text-xs text-primary-foreground/60">
+              Developed by Department of Information Technology • Powered by
+              modern technology: Next.js, React, TypeScript, Supabase &
+              TailwindCSS
+            </p>
+          </div>
         </div>
       </footer>
     </div>

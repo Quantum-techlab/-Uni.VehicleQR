@@ -124,11 +124,31 @@ export default function ScanPage() {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to log scan");
-      }
+      const data = await response.json();
 
-      setStatus("success");
+      if (!response.ok) {
+        if (response.status === 403) {
+          // Blacklisted, suspended, or permit expired
+          setStatus("error");
+          if (data.error.includes("blacklisted")) {
+            setErrorMessage(
+              `❌ Driver is BLACKLISTED\n\nReason: ${data.blacklistReason || "No reason provided"}\n\nThis driver is not permitted to access the campus.`,
+            );
+          } else if (data.error.includes("suspended")) {
+            setErrorMessage(
+              `⚠️ Driver is SUSPENDED\n\nReason: ${data.suspensionReason || "No reason provided"}\n\nTemporary access restriction in place.`,
+            );
+          } else if (data.error.includes("permit")) {
+            setErrorMessage(
+              `📋 Driver's permit has EXPIRED\n\nExpired Date: ${new Date(data.expiredDate).toLocaleDateString()}\n\nPlease renew the permit before granting access.`,
+            );
+          }
+        } else {
+          throw new Error(data.error || "Failed to log scan");
+        }
+      } else {
+        setStatus("success");
+      }
     } catch (error: any) {
       setStatus("error");
       setErrorMessage(error.message || "Failed to log scan");
@@ -166,19 +186,34 @@ export default function ScanPage() {
                   Is the vehicle entering or leaving the campus?
                 </DialogDescription>
               </DialogHeader>
-              <div className="flex items-center gap-4 py-4">
-                <Avatar className="h-16 w-16">
+              <div className="flex flex-col items-center gap-4 py-4">
+                <Avatar className="h-32 w-32">
                   <AvatarImage src={scannedDriver.passport_photo_url} />
                   <AvatarFallback>
                     {scannedDriver.full_name.charAt(0)}
                   </AvatarFallback>
                 </Avatar>
-                <div>
-                  <h3 className="font-bold">{scannedDriver.full_name}</h3>
+                <div className="text-center">
+                  <h3 className="text-lg font-bold">
+                    {scannedDriver.full_name}
+                  </h3>
                   <p className="text-sm text-muted-foreground">
                     {scannedDriver.vehicle_registration_number}
                   </p>
+                  <p className="text-sm font-semibold mt-2">
+                    {scannedDriver.phone_number}
+                  </p>
                 </div>
+                <Button
+                  variant="outline"
+                  className="w-full gap-2"
+                  onClick={() =>
+                    (window.location.href = `tel:${scannedDriver.phone_number}`)
+                  }
+                >
+                  <span>📞</span>
+                  Call Driver
+                </Button>
               </div>
               <DialogFooter className="flex gap-2 sm:justify-end">
                 <Button

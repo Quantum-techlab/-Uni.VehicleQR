@@ -1,7 +1,7 @@
-'use client';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+"use client";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import {
   Form,
   FormControl,
@@ -10,43 +10,45 @@ import {
   FormLabel,
   FormMessage,
   FormDescription,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
-import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { Separator } from '@/components/ui/separator';
-import { Progress } from '@/components/ui/progress';
-import { compressImage } from '@/lib/compress-image';
+} from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
+import { compressImage } from "@/lib/compress-image";
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
 const driverSchema = z.object({
-  fullName: z.string().min(3, 'Full name must be at least 3 characters.'),
-  nin: z.string().min(5, 'A valid ID number is required.'),
+  fullName: z.string().min(3, "Full name must be at least 3 characters."),
+  nin: z.string().min(5, "A valid ID number is required."),
   passportPhoto: z
     .instanceof(File)
-    .refine((file) => file.size > 0, 'Passport photo is required.')
+    .refine((file) => file.size > 0, "Passport photo is required.")
     .refine(
       (file) => file.size <= MAX_FILE_SIZE,
       `Photo must be less than 2MB. Current size: ${(MAX_FILE_SIZE / 1024 / 1024).toFixed(1)}MB`,
     ),
-  phoneNumber: z.string().min(10, 'A valid phone number is required.'),
-  email: z.string().email('Invalid email address.'),
-  address: z.string().min(10, 'Address is required.'),
-  vehicleRegistrationNumber: z.string().min(3, 'Vehicle registration number is required.'),
-  vehicleType: z.string().min(3, 'Vehicle type is required (e.g., Car, Bus).'),
-  vehicleColor: z.string().min(3, 'Vehicle color is required.'),
-  vehicleModel: z.string().min(3, 'Vehicle brand/model is required.'),
+  phoneNumber: z.string().min(10, "A valid phone number is required."),
+  email: z.string().email("Invalid email address."),
+  address: z.string().min(10, "Address is required."),
+  vehicleRegistrationNumber: z
+    .string()
+    .min(3, "Vehicle registration number is required."),
+  vehicleType: z.string().min(3, "Vehicle type is required (e.g., Car, Bus)."),
+  vehicleColor: z.string().min(3, "Vehicle color is required."),
+  vehicleModel: z.string().min(3, "Vehicle brand/model is required."),
 });
 
 type DriverFormValues = z.infer<typeof driverSchema>;
@@ -60,15 +62,15 @@ export default function RegisterDriverPage() {
   const form = useForm<DriverFormValues>({
     resolver: zodResolver(driverSchema),
     defaultValues: {
-      fullName: '',
-      nin: '',
-      phoneNumber: '',
-      email: '',
-      address: '',
-      vehicleRegistrationNumber: '',
-      vehicleType: '',
-      vehicleColor: '',
-      vehicleModel: '',
+      fullName: "",
+      nin: "",
+      phoneNumber: "",
+      email: "",
+      address: "",
+      vehicleRegistrationNumber: "",
+      vehicleType: "",
+      vehicleColor: "",
+      vehicleModel: "",
     },
   });
 
@@ -82,27 +84,27 @@ export default function RegisterDriverPage() {
     });
 
     try {
-      const response = await fetch('/api/register-driver', {
-        method: 'POST',
+      const response = await fetch("/api/register-driver", {
+        method: "POST",
         body: formData,
       });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || 'An unknown error occurred.');
+        throw new Error(result.error || "An unknown error occurred.");
       }
 
       setProgress(100);
       toast({
-        title: 'Registration Successful',
-        description: 'Driver and vehicle have been registered.',
+        title: "Registration Successful",
+        description: "Driver and vehicle have been registered.",
       });
       router.push(`/drivers/${result.driverId}`);
     } catch (error: any) {
       toast({
-        variant: 'destructive',
-        title: 'Registration Failed',
+        variant: "destructive",
+        title: "Registration Failed",
         description: error.message,
       });
     } finally {
@@ -110,7 +112,7 @@ export default function RegisterDriverPage() {
       setProgress(0);
     }
   };
-  
+
   return (
     <Card>
       <CardHeader>
@@ -124,7 +126,9 @@ export default function RegisterDriverPage() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="space-y-2">
               <h3 className="text-lg font-semibold">Driver Information</h3>
-              <p className="text-sm text-muted-foreground">Basic details for driver identification.</p>
+              <p className="text-sm text-muted-foreground">
+                Basic details for driver identification.
+              </p>
             </div>
             <Separator />
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -142,14 +146,17 @@ export default function RegisterDriverPage() {
                     </FormItem>
                   )}
                 />
-                 <FormField
+                <FormField
                   control={form.control}
                   name="nin"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>NIN or any Valid ID</FormLabel>
                       <FormControl>
-                        <Input placeholder="National Identity Number, Staff ID, etc." {...field} />
+                        <Input
+                          placeholder="National Identity Number, Staff ID, etc."
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -160,36 +167,40 @@ export default function RegisterDriverPage() {
                   name="passportPhoto"
                   render={({ field: { onChange, value, ...rest } }) => (
                     <FormItem>
-                        <FormLabel>Passport Photograph</FormLabel>
-                        <FormControl>
-                            <Input 
-                                type="file" 
-                                accept="image/*"
-                                onChange={async (e) => {
-                                    const file = e.target.files?.[0];
-                                    if(file) {
-                                      try {
-                                        const compressed = await compressImage(file);
-                                        onChange(compressed);
-                                        if (compressed.size < file.size) {
-                                          toast({
-                                            description: `Image compressed from ${(file.size / 1024 / 1024).toFixed(2)}MB to ${(compressed.size / 1024 / 1024).toFixed(2)}MB`,
-                                          });
-                                        }
-                                      } catch (error) {
-                                        toast({
-                                          variant: 'destructive',
-                                          title: 'Compression failed',
-                                          description: 'Could not compress image. Please try a different file.',
-                                        });
-                                      }
-                                    }
-                                }}
-                                {...rest}
-                            />
-                        </FormControl>
-                        <FormDescription>Upload a clear passport-style photo of the driver. Max 2MB (automatically compressed).</FormDescription>
-                        <FormMessage />
+                      <FormLabel>Passport Photograph</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              try {
+                                const compressed = await compressImage(file);
+                                onChange(compressed);
+                                if (compressed.size < file.size) {
+                                  toast({
+                                    description: `Image compressed from ${(file.size / 1024 / 1024).toFixed(2)}MB to ${(compressed.size / 1024 / 1024).toFixed(2)}MB`,
+                                  });
+                                }
+                              } catch (error) {
+                                toast({
+                                  variant: "destructive",
+                                  title: "Compression failed",
+                                  description:
+                                    "Could not compress image. Please try a different file.",
+                                });
+                              }
+                            }
+                          }}
+                          {...rest}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Upload a clear passport-style photo of the driver. Max
+                        2MB (automatically compressed).
+                      </FormDescription>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -206,14 +217,18 @@ export default function RegisterDriverPage() {
                     </FormItem>
                   )}
                 />
-                 <FormField
+                <FormField
                   control={form.control}
                   name="email"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Email Address</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder="driver@example.com" {...field} />
+                        <Input
+                          type="email"
+                          placeholder="driver@example.com"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -226,7 +241,10 @@ export default function RegisterDriverPage() {
                     <FormItem>
                       <FormLabel>Residential Address</FormLabel>
                       <FormControl>
-                        <Input placeholder="123, University Road, Ilorin" {...field} />
+                        <Input
+                          placeholder="123, University Road, Ilorin"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -234,11 +252,13 @@ export default function RegisterDriverPage() {
                 />
               </div>
               <div className="space-y-8">
-               <div className="space-y-2">
+                <div className="space-y-2">
                   <h3 className="text-lg font-semibold">Vehicle Information</h3>
-                  <p className="text-sm text-muted-foreground">Details used to generate and label the QR.</p>
+                  <p className="text-sm text-muted-foreground">
+                    Details used to generate and label the QR.
+                  </p>
                 </div>
-               <FormField
+                <FormField
                   control={form.control}
                   name="vehicleRegistrationNumber"
                   render={({ field }) => (
@@ -284,7 +304,10 @@ export default function RegisterDriverPage() {
                     <FormItem>
                       <FormLabel>Vehicle Brand/Model</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Toyota Corolla 2010" {...field} />
+                        <Input
+                          placeholder="e.g., Toyota Corolla 2010"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -297,7 +320,9 @@ export default function RegisterDriverPage() {
               {loading && (
                 <div className="w-full">
                   <Progress value={progress} />
-                  <p className="mt-1 text-xs text-muted-foreground">Registering... Please wait.</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Registering... Please wait.
+                  </p>
                 </div>
               )}
               <Button type="submit" disabled={loading} size="lg">
@@ -307,7 +332,7 @@ export default function RegisterDriverPage() {
                     Registering...
                   </>
                 ) : (
-                  'Register Driver'
+                  "Register Driver"
                 )}
               </Button>
             </div>

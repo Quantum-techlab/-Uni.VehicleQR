@@ -14,7 +14,7 @@ export function QRCode3D() {
     >
       <svg
         viewBox="0 0 300 300"
-        className="w-full max-w-sm h-auto drop-shadow-2xl"
+        className="w-full max-w-sm h-auto drop-shadow-2xl pointer-events-none"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
@@ -92,10 +92,13 @@ export function QRCode3D() {
           <rect x="90" y="190" width="20" height="20" fill="white" />
           <rect x="95" y="195" width="10" height="10" fill="#1f2937" />
 
-          {/* Data pattern - Random QR-like pattern */}
+          {/* Data pattern - Deterministic QR-like pattern */}
           {[...Array(25)].map((_, i) => {
             const x = 85 + (i % 7) * 20;
             const y = 85 + Math.floor(i / 7) * 20;
+            // Use a simple, deterministic pattern based on position
+            // This ensures the same pattern on server and client
+            const isBlack = (i + Math.floor(i / 7)) % 3 === 0;
             return (
               <rect
                 key={i}
@@ -103,7 +106,7 @@ export function QRCode3D() {
                 y={y}
                 width="8"
                 height="8"
-                fill={Math.random() > 0.5 ? "#1f2937" : "white"}
+                fill={isBlack ? "#1f2937" : "white"}
               />
             );
           })}
@@ -214,12 +217,19 @@ export function QRCode3D() {
 
       {/* Animated scan particles */}
       <motion.div
-        className="absolute inset-0 flex items-center justify-center pointer-events-none"
+        className="absolute pointer-events-none"
+        style={{
+          width: "256px",
+          height: "256px",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+        }}
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
       >
-        <div className="relative w-64 h-64">
+        <div className="relative w-full h-full">
           {[...Array(3)].map((_, i) => (
             <motion.div
               key={i}
