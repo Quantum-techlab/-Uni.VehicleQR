@@ -6,7 +6,31 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const driverId = searchParams.get("id");
+    const all = searchParams.get("all");
 
+    // Fetch all active drivers for dropdown/selection
+    if (all === "true") {
+      const { data: drivers, error: driversError } = await supabase
+        .from("drivers")
+        .select("*")
+        .eq("status", "active")
+        .order("full_name", { ascending: true });
+
+      if (driversError) {
+        console.error("[Driver Lookup API] Error fetching all drivers:", driversError);
+        return NextResponse.json(
+          { error: "Failed to fetch drivers" },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        drivers: drivers || [],
+      });
+    }
+
+    // Fetch individual driver by ID
     if (!driverId) {
       return NextResponse.json(
         { error: "Driver ID is required" },

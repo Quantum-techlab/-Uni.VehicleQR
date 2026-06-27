@@ -12,6 +12,13 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -45,10 +52,19 @@ const driverSchema = z.object({
   address: z.string().min(10, "Address is required."),
   vehicleRegistrationNumber: z
     .string()
-    .min(3, "Vehicle registration number is required."),
-  vehicleType: z.string().min(3, "Vehicle type is required (e.g., Car, Bus)."),
+    .trim()
+    .transform((val) => val.toUpperCase())
+    .refine(
+      (val) => /^[A-Z]{3}-\d{3}[A-Z]{2}$/.test(val),
+      {
+        message:
+          "Vehicle registration number must use FRSC format ABC-123DE.",
+      },
+    ),
+  vehicleType: z.string().min(1, "Vehicle type is required."),
+  vehicleBrand: z.string().min(1, "Vehicle brand is required."),
+  vehicleModel: z.string().min(1, "Vehicle model is required."),
   vehicleColor: z.string().min(3, "Vehicle color is required."),
-  vehicleModel: z.string().min(3, "Vehicle brand/model is required."),
 });
 
 type DriverFormValues = z.infer<typeof driverSchema>;
@@ -58,6 +74,27 @@ export default function RegisterDriverPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+
+  const vehicleTypeOptions = [
+    "Korope",
+    "Mini Bus",
+    "Bus",
+    "Van",
+    "Car",
+    "Truck",
+    "Motorcycle",
+    "Tricycle",
+  ];
+
+  const brandModelMap: Record<string, string[]> = {
+    Toyota: ["Corolla", "Camry", "Rav4", "Hilux"],
+    Honda: ["Civic", "Accord", "CR-V"],
+    Ford: ["Focus", "Fiesta", "Transit"],
+    Mercedes: ["C-Class", "E-Class", "Sprinter"],
+    BMW: ["3 Series", "5 Series"],
+    Korope: ["Korope Model A", "Korope Model B"],
+    Other: ["Other Model"],
+  };
 
   const form = useForm<DriverFormValues>({
     resolver: zodResolver(driverSchema),
@@ -69,8 +106,9 @@ export default function RegisterDriverPage() {
       address: "",
       vehicleRegistrationNumber: "",
       vehicleType: "",
-      vehicleColor: "",
+      vehicleBrand: "",
       vehicleModel: "",
+      vehicleColor: "",
     },
   });
 
@@ -261,15 +299,47 @@ export default function RegisterDriverPage() {
                 <FormField
                   control={form.control}
                   name="vehicleRegistrationNumber"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Vehicle Registration Number</FormLabel>
-                      <FormControl>
-                        <Input placeholder="KJA-123AB" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  render={({ field }) => {
+                    const formatPlate = (raw: string) => {
+                      const normalized = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+                      let out = "";
+                      // first three letters
+                      const part1 = normalized.slice(0, 3).replace(/[^A-Z]/g, "");
+                      out += part1;
+                      if (normalized.length > 3) {
+                        out += "-";
+                        const part2 = normalized.slice(3, 6).replace(/[^0-9]/g, "");
+                        out += part2;
+                      }
+                      if (normalized.length > 6) {
+                        const part3 = normalized.slice(6, 8).replace(/[^A-Z]/g, "");
+                        out += part3;
+                      }
+                      return out;
+                    };
+
+                    return (
+                      <FormItem>
+                        <FormLabel>Vehicle Registration Number</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="ABC-123DE"
+                            value={field.value || ""}
+                            onChange={(e) => {
+                              const formatted = formatPlate(e.target.value);
+                              field.onChange(formatted);
+                            }}
+                            maxLength={11}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Format: <strong>ABC-123DE</strong>. Letters are
+                          capitalised automatically and dashes are inserted.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
                 />
                 <FormField
                   control={form.control}
@@ -278,12 +348,90 @@ export default function RegisterDriverPage() {
                     <FormItem>
                       <FormLabel>Vehicle Type</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Car, Bus, Bike" {...field} />
+                        <Select
+                          value={field.value || ""}
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select vehicle type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {vehicleTypeOptions.map((type) => (
+                              <SelectItem key={type} value={type}>
+                                {type}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="vehicleBrand"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Vehicle Brand</FormLabel>
+                        <FormControl>
+                          <Select
+                            value={field.value || ""}
+                            onValueChange={(v) => {
+                              field.onChange(v);
+                              // reset model when brand changes
+                              form.setValue("vehicleModel", "");
+                            }}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select brand" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Object.keys(brandModelMap).map((brand) => (
+                                <SelectItem key={brand} value={brand}>
+                                  {brand}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="vehicleModel"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Vehicle Model</FormLabel>
+                        <FormControl>
+                          <Select
+                            value={field.value || ""}
+                            onValueChange={field.onChange}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select model" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {(brandModelMap[form.getValues("vehicleBrand")] || ["Other"]).map(
+                                (m) => (
+                                  <SelectItem key={m} value={m}>
+                                    {m}
+                                  </SelectItem>
+                                ),
+                              )}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                 <FormField
                   control={form.control}
                   name="vehicleColor"

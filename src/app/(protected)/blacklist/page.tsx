@@ -81,7 +81,6 @@ export default function BlacklistPage() {
   const [success, setSuccess] = useState("");
 
   // Form states for adding to blacklist
-  const [searchDriverName, setSearchDriverName] = useState("");
   const [allDrivers, setAllDrivers] = useState<any[]>([]);
   const [selectedDriverToAdd, setSelectedDriverToAdd] = useState<any>(null);
   const [blacklistAction, setBlacklistAction] = useState("suspend");
@@ -107,9 +106,11 @@ export default function BlacklistPage() {
       if (response.ok) {
         setDrivers(data.drivers || []);
       } else {
+        console.error("[Blacklist] failed to fetch drivers", data);
         setError(data.error || "Failed to fetch blacklisted drivers");
       }
     } catch (err: any) {
+      console.error("[Blacklist] fetch error:", err);
       setError(err.message || "Error fetching blacklisted drivers");
     } finally {
       setLoading(false);
@@ -391,37 +392,46 @@ export default function BlacklistPage() {
               <label className="text-sm font-medium mb-2 block">
                 Select Driver
               </label>
-              <Input
-                placeholder="Search drivers..."
-                value={searchDriverName}
-                onChange={(e) => setSearchDriverName(e.target.value)}
-                className="mb-2"
-              />
+              {allDrivers.length === 0 ? (
+                <div className="border rounded-lg p-4 text-center text-muted-foreground">
+                  No active drivers available
+                </div>
+              ) : (
+                <Select
+                  value={selectedDriverToAdd?.id || ""}
+                  onValueChange={(value) => {
+                    const driver = allDrivers.find((d) => d.id === value);
+                    setSelectedDriverToAdd(driver || null);
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a driver" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-72 overflow-y-auto">
+                    {allDrivers.map((driver) => (
+                      <SelectItem key={driver.id} value={driver.id}>
+                        <div className="flex flex-col gap-1">
+                          <span className="font-medium">{driver.full_name}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {driver.vehicle_registration_number}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
 
-              <div className="border rounded-lg p-2 max-h-48 overflow-y-auto">
-                {allDrivers
-                  .filter((d) =>
-                    d.full_name
-                      .toLowerCase()
-                      .includes(searchDriverName.toLowerCase()),
-                  )
-                  .map((driver) => (
-                    <div
-                      key={driver.id}
-                      onClick={() => setSelectedDriverToAdd(driver)}
-                      className={`p-2 rounded cursor-pointer hover:bg-gray-100 ${
-                        selectedDriverToAdd?.id === driver.id
-                          ? "bg-primary text-white"
-                          : ""
-                      }`}
-                    >
-                      <div className="font-medium">{driver.full_name}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {driver.vehicle_registration_number}
-                      </div>
-                    </div>
-                  ))}
-              </div>
+              {selectedDriverToAdd && (
+                <div className="mt-2 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700">
+                  <div className="text-sm font-medium">
+                    ✅ Selected: {selectedDriverToAdd.full_name}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {selectedDriverToAdd.vehicle_registration_number}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>

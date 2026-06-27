@@ -198,6 +198,15 @@ export default function OfficerScanPage() {
           } else if (data.error.includes("permit")) {
             setErrorMessage(`📋 Driver's permit has EXPIRED`);
           }
+        } else if (response.status === 400) {
+          setStatus("error");
+          if (data.error?.includes("cannot leave without entering")) {
+            setErrorMessage(
+              `🚫 ENTRY VALIDATION FAILED\n\nThis shuttle must enter before it can leave.\n\nReason: ${data.reason || "No entry record found"}`,
+            );
+          } else {
+            throw new Error(data.error || "Failed to log scan");
+          }
         } else {
           throw new Error(data.error || "Failed to log scan");
         }

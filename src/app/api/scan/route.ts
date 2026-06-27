@@ -71,6 +71,50 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Validate entry/exit logic: shuttle cannot leave without entering first
+    if (entryExit === "leaving") {
+      // Get the most recent scan for this driver
+      const { data: lastScans, error: lastScanError } = await supabase
+        .from("scan_logs")
+        .select("entry_exit, scanned_at")
+        .eq("driver_id", driverId)
+        .order("scanned_at", { ascending: false })
+        .limit(1);
+
+      if (lastScanError) {
+        console.error("[Scan API] Failed to check last scan:", lastScanError);
+        return NextResponse.json(
+          { error: "Failed to verify entry status" },
+          { status: 500 },
+        );
+      }
+
+      // If no previous scans or the most recent is "leaving", reject
+      if (!lastScans || lastScans.length === 0) {
+        return NextResponse.json(
+          {
+            error: "Shuttle cannot leave without entering first",
+            reason: "No entry record found",
+            found: true,
+          },
+          { status: 400 },
+        );
+      }
+
+      const lastScan = lastScans[0];
+      if (lastScan.entry_exit !== "entering") {
+        return NextResponse.json(
+          {
+            error: "Shuttle cannot leave without entering first",
+            reason: "Last recorded action was not entry",
+            lastAction: lastScan.entry_exit,
+            found: true,
+          },
+          { status: 400 },
+        );
+      }
+    }
+
     // Log the scan to scan_logs table with entry/exit status
     const { data: scanLog, error: logError } = await supabase
       .from("scan_logs")

@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
     );
     const vehicleType = String(formData.get("vehicleType") || "");
     const vehicleColor = String(formData.get("vehicleColor") || "");
+    const vehicleBrand = String(formData.get("vehicleBrand") || "");
     const vehicleModel = String(formData.get("vehicleModel") || "");
     const passportPhoto = formData.get("passportPhoto") as File | null;
 
@@ -79,11 +80,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedVehicleRegistrationNumber = vehicleRegistrationNumber
+      .trim()
+      .toUpperCase();
+
+    if (!/^[A-Z]{3}-\d{3}[A-Z]{2}$/.test(normalizedVehicleRegistrationNumber)) {
+      return NextResponse.json(
+        {
+          error:
+            "Vehicle registration number must follow FRSC format ABC-123DE.",
+        },
+        { status: 400 },
+      );
+    }
+
     // --- Uniqueness Check (Supabase) ---
     const { data: existingDrivers, error: existErr } = await supabase
       .from("drivers")
       .select("id")
-      .eq("vehicle_registration_number", vehicleRegistrationNumber)
+      .eq("vehicle_registration_number", normalizedVehicleRegistrationNumber)
       .limit(1);
     if (existErr) throw existErr;
     if (existingDrivers && existingDrivers.length > 0) {
@@ -126,6 +141,7 @@ export async function POST(req: NextRequest) {
     );
 
     // --- Insert row into Supabase Postgres `drivers` table ---
+    const vehicleModelCombined = `${vehicleBrand} ${vehicleModel}`.trim();
     const { error: insertErr } = await supabase.from("drivers").insert([
       {
         id: driverId,
@@ -134,10 +150,10 @@ export async function POST(req: NextRequest) {
         phone_number: phoneNumber,
         email,
         address,
-        vehicle_registration_number: vehicleRegistrationNumber,
+        vehicle_registration_number: normalizedVehicleRegistrationNumber,
         vehicle_type: vehicleType,
         vehicle_color: vehicleColor,
-        vehicle_model: vehicleModel,
+        vehicle_model: vehicleModelCombined,
         passport_photo_url: passportPhotoUrl,
         qr_code_url: qrCodeUrl,
         registration_date: new Date().toISOString(),

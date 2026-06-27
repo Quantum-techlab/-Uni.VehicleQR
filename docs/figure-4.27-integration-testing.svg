@@ -1,0 +1,211 @@
+<svg viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1000" height="700" fill="#f8f9fa"/>
+  
+  <!-- Title -->
+  <text x="500" y="30" font-size="20" font-weight="bold" text-anchor="middle" fill="#1a1a1a">
+    Figure 4.27: Successful API and Database Integration Test
+  </text>
+  
+  <!-- Legend -->
+  <g id="legend" transform="translate(700, 50)">
+    <rect width="280" height="120" fill="white" stroke="#ddd" stroke-width="1" rx="4"/>
+    <text x="140" y="25" font-size="12" font-weight="bold" text-anchor="middle" fill="#333">Legend</text>
+    
+    <!-- Data flow -->
+    <line x1="10" y1="45" x2="40" y2="45" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowblue)"/>
+    <text x="50" y="50" font-size="11" fill="#333">Data Flow</text>
+    
+    <!-- Success confirmation -->
+    <line x1="10" y1="70" x2="40" y2="70" stroke="#16a34a" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowgreen)"/>
+    <text x="50" y="75" font-size="11" fill="#333">Success Confirmation</text>
+    
+    <!-- Database action -->
+    <line x1="10" y1="95" x2="40" y2="95" stroke="#9333ea" stroke-width="2" marker-end="url(#arrowpurple)"/>
+    <text x="50" y="100" font-size="11" fill="#333">Database Action</text>
+  </g>
+  
+  <!-- Define arrow markers -->
+  <defs>
+    <marker id="arrowblue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowgreen" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrowpurple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#9333ea"/>
+    </marker>
+  </defs>
+  
+  <!-- Frontend Layer -->
+  <g id="frontend">
+    <!-- Frontend box -->
+    <rect x="50" y="200" width="200" height="420" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" rx="4"/>
+    <text x="150" y="225" font-size="13" font-weight="bold" text-anchor="middle" fill="#0c4a6e">Frontend</text>
+    <line x="50" y="235" x2="250" y2="235" stroke="#0284c7" stroke-width="1"/>
+    
+    <!-- Components -->
+    <g id="registration">
+      <rect x="65" y="255" width="170" height="70" fill="white" stroke="#2563eb" stroke-width="2" rx="3"/>
+      <text x="150" y="275" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e40af">Registration Form</text>
+      <text x="150" y="295" font-size="9" text-anchor="middle" fill="#333">Input driver details</text>
+      <text x="150" y="310" font-size="9" text-anchor="middle" fill="#333">Photo upload</text>
+    </g>
+    
+    <g id="scanner">
+      <rect x="65" y="340" width="170" height="70" fill="white" stroke="#2563eb" stroke-width="2" rx="3"/>
+      <text x="150" y="360" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e40af">QR Scanner</text>
+      <text x="150" y="380" font-size="9" text-anchor="middle" fill="#333">Scan QR code</text>
+      <text x="150" y="395" font-size="9" text-anchor="middle" fill="#333">Retrieve driver info</text>
+    </g>
+    
+    <g id="dashboard">
+      <rect x="65" y="425" width="170" height="70" fill="white" stroke="#2563eb" stroke-width="2" rx="3"/>
+      <text x="150" y="445" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e40af">Dashboard</text>
+      <text x="150" y="465" font-size="9" text-anchor="middle" fill="#333">Display statistics</text>
+      <text x="150" y="480" font-size="9" text-anchor="middle" fill="#333">Real-time updates</text>
+    </g>
+    
+    <g id="qr-gen">
+      <rect x="65" y="510" width="170" height="70" fill="white" stroke="#2563eb" stroke-width="2" rx="3"/>
+      <text x="150" y="530" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e40af">QR Code Generator</text>
+      <text x="150" y="550" font-size="9" text-anchor="middle" fill="#333">Create unique QR code</text>
+      <text x="150" y="565" font-size="9" text-anchor="middle" fill="#333">Encode driver ID</text>
+    </g>
+  </g>
+  
+  <!-- Backend API Layer -->
+  <g id="backend">
+    <!-- Backend box -->
+    <rect x="380" y="200" width="200" height="420" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" rx="4"/>
+    <text x="480" y="225" font-size="13" font-weight="bold" text-anchor="middle" fill="#92400e">Backend APIs</text>
+    <line x="380" y="235" x2="580" y2="235" stroke="#f59e0b" stroke-width="1"/>
+    
+    <!-- API Endpoints -->
+    <g id="register-api">
+      <rect x="395" y="255" width="170" height="70" fill="white" stroke="#f59e0b" stroke-width="2" rx="3"/>
+      <text x="480" y="275" font-size="11" font-weight="bold" text-anchor="middle" fill="#b45309">/api/register-driver</text>
+      <text x="480" y="295" font-size="9" text-anchor="middle" fill="#333">Validate input</text>
+      <text x="480" y="310" font-size="9" text-anchor="middle" fill="#333">Process registration</text>
+    </g>
+    
+    <g id="scan-api">
+      <rect x="395" y="340" width="170" height="70" fill="white" stroke="#f59e0b" stroke-width="2" rx="3"/>
+      <text x="480" y="360" font-size="11" font-weight="bold" text-anchor="middle" fill="#b45309">/api/scan</text>
+      <text x="480" y="380" font-size="9" text-anchor="middle" fill="#333">Log scan event</text>
+      <text x="480" y="395" font-size="9" text-anchor="middle" fill="#333">Update scan_logs</text>
+    </g>
+    
+    <g id="analytics-api">
+      <rect x="395" y="425" width="170" height="70" fill="white" stroke="#f59e0b" stroke-width="2" rx="3"/>
+      <text x="480" y="445" font-size="11" font-weight="bold" text-anchor="middle" fill="#b45309">/api/analytics</text>
+      <text x="480" y="465" font-size="9" text-anchor="middle" fill="#333">Calculate statistics</text>
+      <text x="480" y="480" font-size="9" text-anchor="middle" fill="#333">Aggregate data</text>
+    </g>
+    
+    <g id="qr-api">
+      <rect x="395" y="510" width="170" height="70" fill="white" stroke="#f59e0b" stroke-width="2" rx="3"/>
+      <text x="480" y="530" font-size="11" font-weight="bold" text-anchor="middle" fill="#b45309">/api/qr-generate</text>
+      <text x="480" y="550" font-size="9" text-anchor="middle" fill="#333">Generate QR data</text>
+      <text x="480" y="565" font-size="9" text-anchor="middle" fill="#333">Return QR code</text>
+    </g>
+  </g>
+  
+  <!-- Database Layer -->
+  <g id="database">
+    <!-- Database box -->
+    <rect x="710" y="200" width="240" height="420" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" rx="4"/>
+    <text x="830" y="225" font-size="13" font-weight="bold" text-anchor="middle" fill="#15803d">Supabase Database</text>
+    <line x="710" y="235" x2="950" y2="235" stroke="#16a34a" stroke-width="1"/>
+    
+    <!-- Database Tables -->
+    <g id="drivers-table">
+      <rect x="725" y="255" width="210" height="65" fill="white" stroke="#16a34a" stroke-width="2" rx="3"/>
+      <text x="830" y="273" font-size="11" font-weight="bold" text-anchor="middle" fill="#166534">drivers</text>
+      <line x="725" y="280" x2="935" y2="280" stroke="#16a34a" stroke-width="1"/>
+      <text x="732" y="295" font-size="8" fill="#333">• id, name, license, status</text>
+      <text x="732" y="310" font-size="8" fill="#333">• photo, vehicle info</text>
+    </g>
+    
+    <g id="scan-logs-table">
+      <rect x="725" y="335" width="210" height="65" fill="white" stroke="#16a34a" stroke-width="2" rx="3"/>
+      <text x="830" y="353" font-size="11" font-weight="bold" text-anchor="middle" fill="#166534">scan_logs</text>
+      <line x="725" y="360" x2="935" y2="360" stroke="#16a34a" stroke-width="1"/>
+      <text x="732" y="375" font-size="8" fill="#333">• id, driver_id, timestamp</text>
+      <text x="732" y="390" font-size="8" fill="#333">• entry_exit, officer_id</text>
+    </g>
+    
+    <g id="analytics-table">
+      <rect x="725" y="415" width="210" height="65" fill="white" stroke="#16a34a" stroke-width="2" rx="3"/>
+      <text x="830" y="433" font-size="11" font-weight="bold" text-anchor="middle" fill="#166534">analytics</text>
+      <line x="725" y="440" x2="935" y2="440" stroke="#16a34a" stroke-width="1"/>
+      <text x="732" y="455" font-size="8" fill="#333">• total_scans, active_drivers</text>
+      <text x="732" y="470" font-size="8" fill="#333">• statistics, timestamps</text>
+    </g>
+    
+    <g id="qr-codes-table">
+      <rect x="725" y="495" width="210" height="65" fill="white" stroke="#16a34a" stroke-width="2" rx="3"/>
+      <text x="830" y="513" font-size="11" font-weight="bold" text-anchor="middle" fill="#166534">qr_codes</text>
+      <line x="725" y="520" x2="935" y2="520" stroke="#16a34a" stroke-width="1"/>
+      <text x="732" y="535" font-size="8" fill="#333">• id, driver_id, code_data</text>
+      <text x="732" y="550" font-size="8" fill="#333">• created_at, active</text>
+    </g>
+  </g>
+  
+  <!-- Data Flow Arrows -->
+  <!-- 1. Registration Flow -->
+  <path d="M 250 290 Q 315 290 395 290" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#arrowblue)"/>
+  <text x="310" y="280" font-size="9" fill="#1e40af" font-weight="bold">①</text>
+  
+  <path d="M 565 290 Q 635 290 725 290" stroke="#9333ea" stroke-width="2.5" fill="none" marker-end="url(#arrowpurple)"/>
+  <text x="640" y="280" font-size="9" fill="#7e22ce" font-weight="bold">②</text>
+  
+  <!-- 2. QR Code Generation Flow -->
+  <path d="M 250 540 Q 315 540 395 540" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#arrowblue)"/>
+  <text x="310" y="530" font-size="9" fill="#1e40af" font-weight="bold">③</text>
+  
+  <path d="M 565 540 Q 635 540 725 540" stroke="#9333ea" stroke-width="2.5" fill="none" marker-end="url(#arrowpurple)"/>
+  <text x="640" y="530" font-size="9" fill="#7e22ce" font-weight="bold">④</text>
+  
+  <path d="M 725 540 Q 635 540 565 490" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="5,5" fill="none" marker-end="url(#arrowgreen)"/>
+  <text x="640" y="560" font-size="9" fill="#15803d" font-weight="bold">⑤</text>
+  
+  <!-- 3. QR Scanner to Registration -->
+  <path d="M 250 375 Q 310 375 395 375" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#arrowblue)"/>
+  <text x="310" y="365" font-size="9" fill="#1e40af" font-weight="bold">⑥</text>
+  
+  <path d="M 565 375 Q 635 375 725 370" stroke="#9333ea" stroke-width="2.5" fill="none" marker-end="url(#arrowpurple)"/>
+  <text x="640" y="365" font-size="9" fill="#7e22ce" font-weight="bold">⑦</text>
+  
+  <path d="M 725 370 Q 635 370 565 340" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="5,5" fill="none" marker-end="url(#arrowgreen)"/>
+  <text x="640" y="350" font-size="9" fill="#15803d" font-weight="bold">⑧</text>
+  
+  <!-- 4. Scan Update Flow -->
+  <path d="M 250 375 Q 310 410 395 375" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#arrowblue)"/>
+  <text x="295" y="410" font-size="9" fill="#1e40af" font-weight="bold">⑨</text>
+  
+  <path d="M 565 375 Q 635 375 725 375" stroke="#9333ea" stroke-width="2.5" fill="none" marker-end="url(#arrowpurple)"/>
+  <text x="640" y="365" font-size="9" fill="#7e22ce" font-weight="bold">⑩</text>
+  
+  <!-- 5. Dashboard Analytics Flow -->
+  <path d="M 250 460 Q 310 445 395 445" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#arrowblue)"/>
+  <text x="310" y="455" font-size="9" fill="#1e40af" font-weight="bold">⑪</text>
+  
+  <path d="M 565 445 Q 635 445 725 450" stroke="#9333ea" stroke-width="2.5" fill="none" marker-end="url(#arrowpurple)"/>
+  <text x="640" y="440" font-size="9" fill="#7e22ce" font-weight="bold">⑫</text>
+  
+  <path d="M 725 450 Q 635 450 565 460" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="5,5" fill="none" marker-end="url(#arrowgreen)"/>
+  <text x="640" y="470" font-size="9" fill="#15803d" font-weight="bold">⑬</text>
+  
+  <!-- Test Results Box -->
+  <g id="test-results">
+    <rect x="50" y="645" width="900" height="45" fill="#dcfce7" stroke="#16a34a" stroke-width="2" rx="4"/>
+    <text x="500" y="665" font-size="11" font-weight="bold" text-anchor="middle" fill="#15803d">
+      ✓ All Integration Tests Passed: Frontend ↔ Backend APIs ↔ Supabase Database Communication Verified
+    </text>
+    <text x="500" y="682" font-size="9" text-anchor="middle" fill="#166534">
+      Data integrity confirmed across all modules | Real-time updates working | Database constraints validated
+    </text>
+  </g>
+</svg>
